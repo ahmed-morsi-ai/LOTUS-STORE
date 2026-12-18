@@ -1,8 +1,7 @@
 import Image from "next/image";
-import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui/container";
 import { CmsLink } from "@/components/storefront/cms-link";
-import { Link } from "@/i18n/navigation";
+import { ProductCard } from "@/components/storefront/product-card";
 import type {
   HomepageBlock,
   HomepageSection,
@@ -21,16 +20,7 @@ function isVisibleBlock(block: HomepageBlock) {
   );
 }
 
-function formatPrice(pricePiasters: number, locale: StorefrontLocale) {
-  return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-EG", {
-    style: "currency",
-    currency: "EGP",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(pricePiasters / 100);
-}
-
-function HomepageBlockRenderer({
+export function CmsBlockRenderer({
   block,
   locale,
   isPageHeading,
@@ -39,8 +29,6 @@ function HomepageBlockRenderer({
   locale: StorefrontLocale;
   isPageHeading: boolean;
 }>) {
-  const translate = useTranslations("Storefront");
-
   switch (block.kind) {
     case "heading": {
       const Heading = isPageHeading
@@ -89,33 +77,8 @@ function HomepageBlockRenderer({
       return (
         <ul className="homepage-product-grid">
           {block.products.map((product) => (
-            <li className="homepage-product-card" key={product.id}>
-              <Link
-                className="homepage-product-card__link"
-                href={`/products/${product.slug}`}
-                locale={locale}
-              >
-                {product.image && (
-                  <Image
-                    className="homepage-product-card__image"
-                    src={product.image.url}
-                    alt={product.image.alt}
-                    width={720}
-                    height={900}
-                    unoptimized
-                  />
-                )}
-                <span className="homepage-product-card__name">
-                  {product.name}
-                </span>
-                {product.pricePiasters !== null && (
-                  <span className="homepage-product-card__price">
-                    {translate("priceFrom", {
-                      price: formatPrice(product.pricePiasters, locale),
-                    })}
-                  </span>
-                )}
-              </Link>
+            <li key={product.id}>
+              <ProductCard locale={locale} product={product} />
             </li>
           ))}
         </ul>
@@ -181,7 +144,7 @@ export function HomepageRenderer({
                 ))}
               <div className="homepage-section__blocks">
                 {section.blocks.map((block) => (
-                  <HomepageBlockRenderer
+                  <CmsBlockRenderer
                     block={block}
                     isPageHeading={block.id === firstHeadingBlockId}
                     key={block.id}

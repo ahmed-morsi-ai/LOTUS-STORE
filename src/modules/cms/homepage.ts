@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { resolveProductPurchaseGate } from "@/lib/fragrance-gate";
 import { safeCmsHrefSchema } from "@/lib/validation/urls";
 import { loadPublicMediaAssets } from "@/modules/media/public-assets";
 import {
@@ -24,9 +25,8 @@ const sectionSchema = z.object({
   title_en: z.string().nullable(),
 });
 
-const rawBlockSchema = z.object({
+export const cmsBlockSchema = z.object({
   id: z.string().uuid(),
-  homepage_section_id: z.string().uuid(),
   block_type: z.enum([
     "heading",
     "text",
@@ -39,6 +39,10 @@ const rawBlockSchema = z.object({
   media_asset_id: z.string().uuid().nullable(),
   collection_id: z.string().uuid().nullable(),
   product_id: z.string().uuid().nullable(),
+});
+
+const rawBlockSchema = cmsBlockSchema.extend({
+  homepage_section_id: z.string().uuid(),
 });
 
 const headingContentSchema = z
@@ -86,10 +90,9 @@ const collectionProductSchema = z.object({
 const productSchema = z.object({
   id: z.string().uuid(),
   slug: z.string().min(1),
+  department: z.enum(["fashion", "fragrance"]),
   name_ar: z.string().min(1),
   name_en: z.string().min(1),
-  description_ar: z.string().nullable(),
-  description_en: z.string().nullable(),
   can_purchase: z.boolean(),
 });
 
@@ -105,7 +108,7 @@ const productMediaSchema = z.object({
   sort_order: z.number().int(),
 });
 
-type PreparedBlock =
+export type PreparedBlock =
   | { id: string; kind: "heading"; text: string; level: 2 | 3 }
   | { id: string; kind: "text"; text: string }
   | { id: string; kind: "image"; mediaAssetId: string }
@@ -122,10 +125,11 @@ type PreparedBlock =
 export type HomepageProduct = {
   id: string;
   slug: string;
+  department: "fashion" | "fragrance";
   name: string;
-  description: string | null;
   image: { url: string; alt: string } | null;
-  pricePiasters: number | null;
+  priceFromPiasters: number | null;
+  preview: boolean;
 };
 
 export type HomepageBlock =
@@ -152,8 +156,8 @@ function localize(arabic: string, english: string, locale: StorefrontLocale) {
   return locale === "ar" ? arabic : english;
 }
 
-function parseBlock(
-  block: z.infer<typeof rawBlockSchema>,
+export function parseBlock(
+  block: z.infer<typeof cmsBlockSchema>,
   locale: StorefrontLocale,
 ): PreparedBlock {
   const hasProductReference = block.collection_id !== null || block.product_id !== null;
@@ -312,7 +316,7 @@ export const getHomepageData = cache(
           supabase
             .from("storefront_products")
             .select(
-              "id, slug, name_ar, name_en, description_ar, description_en, can_purchase",
+              "id, slug, department, name_ar, name_en, can_purchase",
             )
             .in("id", requestedProductIds),
           shell.site?.showPrices
@@ -378,25 +382,26 @@ export const getHomepageData = cache(
         const imageAssetId = imageByProductId.get(product.id);
         const image = imageAssetId ? mediaAssets.get(imageAssetId) ?? null : null;
         const pricePiasters = priceByProductId.get(product.id);
+        const { canPurchase, fragranceLocked } = resolveProductPurchaseGate(
+          product.department,
+          product.can_purchase,
+        );
 
         return [
           product.id,
           {
             id: product.id,
             slug: product.slug,
+            department: product.department,
             name: localize(product.name_ar, product.name_en, locale),
-            description: localize(
-              product.description_ar ?? "",
-              product.description_en ?? "",
-              locale,
-            ).trim() || null,
             image,
-            pricePiasters:
+            priceFromPiasters:
               shell.site?.showPrices &&
-              product.can_purchase &&
+              canPurchase &&
               pricePiasters !== undefined
                 ? pricePiasters
                 : null,
+            preview: fragranceLocked,
           },
         ] as const;
       }),

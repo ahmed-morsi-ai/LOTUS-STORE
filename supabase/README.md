@@ -106,3 +106,34 @@ is disabled or a product is not purchasable; displayed variant starting prices
 are labeled accordingly. The current storefront performs dynamic database
 reads without persistent Next.js caching, so published changes appear on the
 next request. Tagged cache invalidation will be introduced with admin writes.
+
+## Phase 5 catalog and content
+
+The public catalog uses `storefront_products`, which exposes published product
+fields and a computed `can_purchase` value. That value combines
+`product_sales_controls.is_purchasable`, fragrance compliance approval, and
+`site_settings.fragrance_sales_enabled`; the server additionally honors
+`HARD_LOCK_FRAGRANCE_SALES=true`. Public catalog queries do not read
+`inventory_costs` or compliance references.
+
+`product_details` is a strict, localized object discriminated by `kind`
+(`fashion` or `fragrance`). Fashion measurement groups use
+`measurements_cm: [{ "size": "...", "measurements": [{ "label_ar": "...",
+"label_en": "...", "value_cm": 0 }] }]`; the renderer shows only groups whose
+size matches an active product variant. Fragrance volume is not part of
+`product_details`: `product_variants.volume_ml` is the sole source. Optional
+fields are validated independently on reads and malformed optional values are
+omitted. Empty detail groups are not rendered. Model information is omitted
+until the data contract provides an explicit verification signal.
+
+When fragrance sales are locked, product pages show preview and waitlist states
+instead of purchase controls. The bilingual waitlist action validates email,
+locale, and explicit consent with Zod, then invokes `join_waitlist`; it does not
+write directly to the subscriber table. The RPC normalizes email and safely
+ignores duplicate addresses.
+
+Published CMS pages use the same validated structured blocks as homepage
+sections. Published FAQ items are loaded from `faq_items` and rendered as
+native keyboard-accessible disclosure elements. Both page and FAQ routes have
+bilingual empty behavior; no legal or FAQ copy is fabricated in application
+code.
