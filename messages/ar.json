@@ -1,0 +1,11 @@
+{
+  "Storefront": {
+    "emptyTitle": "متجر لوتس قيد التجهيز",
+    "emptyDescription": "سيظهر المحتوى المنشور هنا عند توفره.",
+    "language": "English",
+    "announcementLabel": "إعلانات المتجر",
+    "navigationLabel": "القائمة الرئيسية",
+    "footerNavigationLabel": "روابط المتجر",
+    "priceFrom": "يبدأ من {price}"
+  }
+}

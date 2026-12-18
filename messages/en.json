@@ -1,0 +1,11 @@
+{
+  "Storefront": {
+    "emptyTitle": "The LOTUS storefront is getting ready",
+    "emptyDescription": "Published store content will appear here when available.",
+    "language": "العربية",
+    "announcementLabel": "Store announcements",
+    "navigationLabel": "Main navigation",
+    "footerNavigationLabel": "Store links",
+    "priceFrom": "From {price}"
+  }
+}

@@ -1,0 +1,202 @@
+# LOTUS Project State
+
+**Last updated:** 2026-12-19  
+**Current stage:** Phase 3 — database-driven homepage renderer  
+**Implementation status:** Phases 1, 2A/2B, 4, 2C, and 3 are implemented and locally verified; Phase 5 is next, pending owner acceptance.
+
+## Confirmed facts
+
+- The project root is `C:\Users\morsi\Desktop\LOTUS`.
+- Before Phase 1 implementation, the root contained `.github/` and `docs/`; the supplied `docs/ui-references/` folder contains visual reference images.
+- `.github/copilot-instructions.md` and `docs/LOTUS_Master_Reference.md` are the governing project references.
+- Node.js is `v24.21.0`, npm is `11.19.0`, and Git is `2.55.0.windows.3`.
+- At the initial environment audit, the root was not a Git repository and had no `package.json`, Next.js configuration, TypeScript configuration, or Tailwind configuration. Git was initialized on `main` during Phase 1.
+- LOTUS is an Egyptian contemporary fashion and fragrance brand targeting Egypt, with EGP prices stored authoritatively as integer piasters.
+- The target is a custom-built modular monolith: Next.js App Router, React, strict TypeScript, Tailwind CSS, Supabase PostgreSQL/Auth/Storage/RLS, Zod, Vitest, and Playwright.
+- Arabic and English are required. Arabic uses RTL and English uses LTR.
+- Locale-prefixed `/ar` and `/en` routes are implemented; `/` redirects to `/ar`.
+- Products, prices, discounts, stock, categories, collections, images, navigation, hero content, policies, contact information, and other customer-facing content must be managed through `/admin` and the built-in CMS. No production demo catalog or invented customer-facing claims are permitted.
+- The storefront must render graceful bilingual empty/opening-soon states until real content is published.
+- The storefront shell reads published brand settings/logo, announcements, primary/footer navigation, contact details, and social links from Supabase. The homepage renderer reads published sections and typed content blocks, with no persistent Next.js data cache.
+- Homepage content is rendered as safe React text, links, images, and product cards after Zod validation; no CMS-authored HTML is rendered.
+- Fragrance purchasing must remain disabled until applicable compliance is confirmed; no product may bypass the required product, site-setting, and optional environment kill-switch gates.
+- Real pricing, inventory, order totals, and shipping calculations must be server-authoritative. Authorization must be enforced server-side and through PostgreSQL RLS.
+
+## Assumptions for the proposal
+
+- Exact stable package versions recorded below were rechecked before Phase 1 installation; recheck them before future upgrades.
+- The initial `/` behavior is set to redirect to `/ar`; whether a visitor's preferred locale should be remembered remains undecided.
+- Use `next-intl` for locale-aware routing and message dictionaries; do not duplicate translations in components.
+- Use the Next.js App Router with Server Components by default and narrowly scoped Client Components.
+- Use free tiers only for development/MVP where their current terms and limits allow. Do not treat free tiers as approved production plans.
+- Use server actions for protected admin writes where appropriate, with authorization and input validation on every trust boundary.
+
+## Open unknowns and decisions to validate
+
+- The Phase 4 schema and empty bootstrap pass local PGlite validation with mocked Supabase auth/storage schemas and roles. No Supabase project credentials are configured, so actual hosted PostgreSQL, Auth, and Storage integration remains unverified.
+- The initial `/` behavior is set to redirect to `/ar`; whether a visitor's preferred locale should be remembered remains undecided.
+- Supabase project region, plan, quotas, backups, storage/egress costs, and production suitability remain undecided.
+- Hosting provider, commercial plan terms, domain/email, and deployment region remain undecided.
+- Actual product assortment, approved prices, suppliers, images, inventory, shipping rates, payment eligibility, and customer-support details remain to be supplied and verified.
+- Fragrance manufacturing, EDA requirements, notification/registration, GMP, labeling, and launch readiness require qualified confirmation. Fragrance sales remain locked until then.
+- Legal pages and consumer-law details require local legal review before launch; no legal copy is to be fabricated.
+- Final design direction, palette, font licensing/quality, and actual product photography need review against real product assets.
+- Payment and carrier providers, their merchant eligibility, fees, APIs, and contracts are not yet selected.
+- Git was initialized on `main` during Phase 1; no commits, remote, or hosting connection have been configured.
+
+## Proposed architecture
+
+Build a 100% admin-driven modular monolith. Keep domain rules and server-side use cases in `src/modules/<domain>/`, infrastructure adapters in `src/lib/` and domain infrastructure folders, and presentation in `src/app/` and `src/components/`. PostgreSQL is the source of truth; Supabase Storage holds referenced media. Every CMS mutation is validated, authorized, audited where sensitive, and reflected in the storefront cache.
+
+### Proposed folder structure
+
+```text
+.
+├── .github/
+│   └── copilot-instructions.md
+├── docs/
+│   ├── LOTUS_Master_Reference.md
+│   └── ui-references/
+│       └── (existing reference images)
+├── src/
+│   ├── app/
+│   │   ├── [locale]/
+│   │   │   ├── layout.tsx
+│   │   │   ├── page.tsx
+│   │   │   ├── (storefront)/
+│   │   │   │   ├── shop/
+│   │   │   │   ├── search/
+│   │   │   │   ├── categories/
+│   │   │   │   ├── collections/
+│   │   │   │   ├── products/
+│   │   │   │   ├── cart/
+│   │   │   │   ├── checkout/
+│   │   │   │   ├── orders/
+│   │   │   │   └── pages/
+│   │   │   └── admin/
+│   │   │       ├── layout.tsx
+│   │   │       ├── login/
+│   │   │       ├── dashboard/
+│   │   │       ├── media/
+│   │   │       ├── catalog/
+│   │   │       ├── content/
+│   │   │       ├── orders/
+│   │   │       ├── settings/
+│   │   │       └── team/
+│   │   └── api/
+│   ├── components/
+│   │   ├── ui/
+│   │   ├── storefront/
+│   │   └── admin/
+│   ├── modules/
+│   │   ├── catalog/
+│   │   ├── inventory/
+│   │   ├── cart/
+│   │   ├── checkout/
+│   │   ├── orders/
+│   │   ├── payments/
+│   │   ├── shipments/
+│   │   ├── customers/
+│   │   ├── analytics/
+│   │   ├── cms/
+│   │   └── media/
+│   ├── lib/
+│   │   ├── supabase/
+│   │   ├── auth/
+│   │   ├── i18n/
+│   │   ├── cache/
+│   │   └── validation/
+│   └── styles/
+├── supabase/
+│   ├── migrations/
+│   └── bootstrap.sql
+├── tests/
+│   ├── unit/
+│   └── e2e/
+├── package.json
+├── tsconfig.json
+└── ...
+```
+
+Route groups are organizational only and must not add unintended URL segments. Keep customer-facing data out of hardcoded production UI and seed files.
+
+## Bilingual routing and cache strategy
+
+- Use `/ar/...` and `/en/...` routes with a shared `[locale]` layout. Validate the locale against the supported set and load locale-specific messages centrally.
+- Set the document `lang` and `dir` from the active locale (`ar`/`rtl`, `en`/`ltr`). Use logical CSS properties and review each layout in both directions. Never mirror wordmarks or product photography.
+- A locale switch should preserve the current route and meaningful query state where possible. The proposed root default is `/ar`; redirect and persistence behavior remains an approval item.
+- Public, published CMS/catalog reads receive explicit tags such as `site-settings`, `navigation`, `homepage`, `content-pages`, `collections`, `category:<slug>`, and `product:<slug>`. Tag names are centralized and bounded.
+- Admin server actions validate and authorize, commit the database mutation, then call Next.js `updateTag()` for affected tags so the next storefront read sees the write immediately (read-your-own-writes). Revalidate affected paths only where path-specific invalidation adds value.
+- For trusted out-of-band updates (for example, a signed webhook), use a protected Route Handler with `revalidateTag(tag, { expire: 0 })` when immediate expiration is required; `revalidateTag(tag, 'max')` is suitable only when stale-while-revalidate is acceptable.
+- Do not cache stock counts, cart state/totals, checkout calculations, order tracking responses, or user-specific/admin data. Always calculate authoritative money and availability server-side.
+- These exact APIs and the selected caching model must be checked against the installed Next.js version at implementation time.
+
+## Stable package baseline proposed for Node.js 24.21.0
+
+Versions were checked against the npm registry on 2026-12-18. They are a proposed exact baseline, not installed dependencies; re-check at Phase 1 because releases and compatibility can change.
+
+| Package | Proposed version | Why it is included |
+|---|---:|---|
+| `next` | `16.5.3` | App Router, server rendering, routing, and server-side application boundary; registry engine requirement is Node `>=20.9.0`. |
+| `react` | `19.3.1` | UI runtime required by Next.js. |
+| `react-dom` | `19.3.1` | React DOM renderer required by Next.js. |
+| `typescript` | `6.0.3` | Strict static type checking; below `eslint-config-next`'s `<6.1.0` peer ceiling. |
+| `tailwindcss` | `4.3.5` | Utility styling mapped to semantic project tokens. |
+| `@tailwindcss/postcss` | `4.3.5` | Tailwind CSS 4 PostCSS integration. |
+| `@supabase/ssr` | `0.12.7` | Cookie-aware Supabase clients for server rendering and browser sessions. |
+| `@supabase/supabase-js` | `2.120.1` | Typed Supabase/PostgreSQL/Auth/Storage client; Node requirement is `>=22.0.0`, met by Node 24. |
+| `zod` | `4.6.7` | Runtime schemas for every external/user/admin/provider trust boundary. |
+| `next-intl` | `4.17.4` | Locale-aware App Router navigation and translation messages; peer range includes Next 16 and React 19. |
+| `vitest` | `5.1.2` | Fast focused unit/rule tests; Node engine range includes Node 24. |
+| `vite` | `8.4.4` | Vitest peer/build infrastructure; engine range includes Node 24. |
+| `@playwright/test` | `1.66.1` | Browser-level critical journey tests; Node requirement is `>=20`. |
+| `eslint` | `10.17.0` | Static linting; engine range includes Node 24. |
+| `eslint-config-next` | `16.5.3` | Next.js-aware lint rules aligned to the selected Next.js version. |
+| `@types/node` | `24.19.5` | Node 24 type definitions rather than newer Node-major ambient APIs. |
+| `@types/react` | `19.3.4` | React 19 TypeScript definitions. |
+| `@types/react-dom` | `19.3.0` | React DOM 19 TypeScript definitions. |
+
+No separate UI kit, ORM, animation framework, icon pack, Redis client, or paid SaaS dependency is proposed. Use browser/native APIs and small local components first; add dependencies only for a demonstrated need. Vitest requires Vite as its peer; Vite is test tooling, not a second application framework.
+
+**Compatibility evidence:** npm registry metadata reported Next 16.5.3 requires Node `>=20.9.0`; Supabase JS 2.120.1 requires Node `>=22.0.0`; Vitest 5.1.2 supports Node `^22.12.0 || ^24.0.0 || >=26.0.0`; Playwright requires Node `>=20`; Next ESLint config accepts ESLint `>=9` and TypeScript `>=4.8.4 <6.1.0`; next-intl peers include Next 16 and React 19. The local Node 24.21.0 meets these declared ranges.
+
+## Free-tier / production cost guardrail
+
+Use local development and provider free tiers only where current provider terms allow. Supabase Free and hosting free plans are not presumed suitable for a live commercial store. Before launch, verify commercial-use eligibility, inactivity/pause behavior, database and storage quotas, egress, backups/PITR, support, region, uptime, build/deployment limits, bandwidth/image optimization, taxes, and any overage pricing. Confirm current Vercel/Supabase plans and payment/carrier fees in writing; do not budget from historical figures.
+
+## Revised build order (requested)
+
+1. **Phase 1:** Next.js + strict TypeScript + Tailwind + bilingual shell + Supabase clients.
+2. **Phase 2A/2B:** Design tokens, fonts, and foundational UI primitives.
+3. **Phase 4:** Full e-commerce + CMS database schema, Storage, RLS, atomic RPCs, and minimal empty bootstrap (`bootstrap.sql`); no demo products or prices.
+4. **Phase 2C:** Admin-driven header, navigation, announcement bar, and footer.
+5. **Phase 3:** Database-driven homepage builder renderer with safe empty-store behavior.
+6. **Phase 5:** Dynamic catalog (PLP/search/categories/collections/PDPs) and dynamic CMS pages.
+7. **Phase 6:** Cart, three-step checkout (COD first), and secure order tracking.
+8. **Phase 7:** Legal/trust CMS pages and customer account.
+9. **Phase 8A–8E:** Full `/admin` Control Center: auth/KPIs; media library; catalog/variants/prices; CMS builder/settings; orders/shipping/discounts/expenses/team.
+10. **Phase 9:** Payment adapter skeleton, Vitest + Playwright E2E (including Admin-to-Storefront CMS test), security and launch audit.
+
+This sequence is intentional: shared foundation and visual primitives come first; the complete schema and access controls precede CMS-driven UI; then the admin-managed shell and database-driven storefront follow. The phase numbers are retained as requested.
+
+## Phase 0, Phase 1, Phase 2A/2B, Phase 4, Phase 2C, and Phase 3 completion record
+
+- **Phase 0 completed:** Read-only environment audit; inspected both governing project references; checked npm package versions, engine ranges, and key peer dependencies; documented the architecture, routing, cache strategy, dependency baseline, and requested build order.
+- **Phase 1 completed:** Initialized Git on branch `main`; scaffolded the Next.js 16 App Router with strict TypeScript and Tailwind CSS 4; added `/ar` and `/en` routing with RTL/LTR document direction and a bilingual empty-store shell; added browser/server Supabase client factories and Zod validation for public Supabase configuration; pinned dependencies and generated `package-lock.json`; no demo products or production storefront data were added.
+- **Phase 2A/2B completed:** Added semantic LOTUS color, surface, typography, spacing, layout, radius, shadow, and motion tokens; configured Cormorant Garamond, Manrope, and IBM Plex Sans Arabic through `next/font/google`; created reusable Button, Container, and accessible TextField primitives; added global keyboard focus and reduced-motion behavior.
+- **Phase 4 completed:** Added the PostgreSQL schema for catalog, inventory, CMS, settings, media, orders, discounts, shipments, waitlist, audit, and expenses; enabled RLS for all 36 application tables with scoped grants and role policies; added public storefront data access, a restricted media bucket, role/compliance/inventory/order RPCs, integer-piaster checkout calculations, idempotency, stock reservation, and phone-verified minimal order tracking. The bootstrap inserts only safe singleton settings and no customer-facing demo content.
+- **Phase 4 validation:** Applied the migration and bootstrap in PGlite using mocked Supabase `auth`/`storage` schemas and roles. Dynamic checks passed for atomic order total calculation, idempotent replay, stock reservation and cancellation release, order state transitions, phone-verified tracking, fragrance product/global gates, owner-only compliance approval, and compliance audit references. Anonymous product writes were denied. Re-ran `npm run typecheck`, `npm run lint`, and `npm run build`; all passed. The temporary PGlite package was removed without adding a manifest reference.
+- **Phase 2C completed:** Added server-side Supabase reads and runtime Zod validation for storefront settings, logo metadata, active announcements, published primary/footer navigation, and social links. Added bilingual, RTL/LTR-aware storefront header/footer rendering, localized CMS link handling, and safe empty rendering when published CMS records are absent. Brand metadata now comes from settings rather than a hardcoded title. No admin editor or CMS mutations were added in this phase.
+- **Phase 2C validation:** `npm run typecheck`, `npm run lint`, and `npm run build` passed. The route builds for on-demand rendering with no Supabase credentials required at build time. Live read behavior and empty database rendering could not be exercised against Supabase because no project is configured.
+- **Phase 3 completed:** Replaced the fixed homepage-only state with a published-section renderer for localized headings/text, referenced media, safe CTAs, product/collection grids, and spacing blocks. Product data comes only from published catalog records, active variant prices use integer piasters and respect `show_prices` and `can_purchase`, and starting prices are labeled. No demo products, photos, or section copy were added. Added the supported block payload contract to `supabase/README.md`.
+- **Phase 3 validation:** `npm run typecheck`, `npm run lint`, and `npm run build` passed. Live content rendering against Supabase could not be exercised because the project and credentials are not configured.
+- **Validation:** `npm install` completed with 0 reported vulnerabilities. `npm run typecheck`, `npm run lint`, and `npm run build` passed in Phase 1 and again after Phase 2A/2B. Production HTTP smoke checks in Phase 1 returned 200 for `/ar` and `/en`, with `lang="ar" dir="rtl"` and `lang="en" dir="ltr"` respectively; `/` redirected to `/ar` with HTTP 307. `npm ls --depth=0` confirmed selected direct package versions.
+- **Install notes:** npm emitted peer-resolution override warnings; install completed successfully. `npm ls` showed `@emnapi/runtime` as an extraneous optional Tailwind WASM package nested in the optional dependency tree; it is not a declared project dependency.
+- **Known issues/open gates:** PGlite is a local SQL compatibility check, not a substitute for applying the migration to the actual Supabase PostgreSQL version. Auth and Storage were mocked; hosted RLS/Storage policy behavior, concurrent order load, and live storefront reads remain unverified until a Supabase project is configured. Product detail routes are planned for Phase 5; no CMS/admin editing UI or automated test suite exists yet. Commercial plans, legal, supplier, and fragrance compliance remain unresolved launch gates. Noto Naskh Arabic remains an optional future editorial font and was intentionally not loaded.
+- **Files affected in Phase 1:** `.env.example`, `.gitignore`, `eslint.config.mjs`, `next.config.ts`, `package.json`, `package-lock.json`, `postcss.config.mjs`, `tsconfig.json`, `messages/ar.json`, `messages/en.json`, `src/app/[locale]/layout.tsx`, `src/app/[locale]/page.tsx`, `src/app/globals.css`, `src/i18n/navigation.ts`, `src/i18n/request.ts`, `src/i18n/routing.ts`, `src/lib/supabase/client.ts`, `src/lib/supabase/env.ts`, `src/lib/supabase/server.ts`, `src/proxy.ts`, `next-env.d.ts`; Git metadata initialized.
+- **Files affected in Phase 2A/2B:** `src/app/[locale]/layout.tsx`, `src/app/[locale]/page.tsx`, `src/app/globals.css`, `src/components/ui/button.tsx`, `src/components/ui/container.tsx`, `src/components/ui/text-field.tsx`.
+- **Files affected in Phase 4:** `supabase/migrations/20261218170000_store_schema.sql`, `supabase/bootstrap.sql`, `supabase/README.md`, `.env.example`.
+- **Files affected in Phase 2C:** `src/modules/cms/storefront-shell.ts`, `src/components/storefront/storefront-chrome.tsx`, `src/app/[locale]/layout.tsx`, `src/app/[locale]/page.tsx`, `src/app/globals.css`, `messages/ar.json`, `messages/en.json`.
+- **Files affected in Phase 3:** `src/lib/validation/urls.ts`, `src/modules/cms/homepage.ts`, `src/modules/cms/storefront-shell.ts`, `src/components/storefront/cms-link.tsx`, `src/components/storefront/homepage-renderer.tsx`, `src/app/[locale]/page.tsx`, `src/app/globals.css`, `messages/ar.json`, `messages/en.json`, `supabase/README.md`.
+- **Exact next step:** Await owner acceptance of Phase 3. Then begin Phase 5 (dynamic catalog, search/categories/collections/product detail pages, and CMS pages) in the previously approved sequence.
+- **Suggested commit message:** `feat: render database-driven homepage sections`
