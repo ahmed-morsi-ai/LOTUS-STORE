@@ -15,32 +15,10 @@ type ContactPageProps = Readonly<{
 function phoneLinks(value: string) {
   const cleaned = value.trim();
   if (!/^\+?[0-9\s().-]{7,32}$/.test(cleaned)) {
-    return { telephone: null, whatsapp: null };
+    return null;
   }
 
-  const telephone = `tel:${cleaned.replace(/[^\d+]/g, "")}`;
-  const hasInternationalPrefix =
-    cleaned.startsWith("+") ||
-    cleaned.startsWith("00") ||
-    cleaned.startsWith("20");
-  let digits = cleaned.replace(/\D/g, "");
-  if (digits.startsWith("00")) {
-    digits = digits.slice(2);
-  } else if (
-    !hasInternationalPrefix &&
-    digits.startsWith("0") &&
-    digits.length >= 8 &&
-    digits.length <= 12
-  ) {
-    digits = `20${digits.slice(1)}`;
-  }
-  const whatsapp =
-    (hasInternationalPrefix || digits.startsWith("20")) &&
-    digits.length >= 8 &&
-    digits.length <= 15
-      ? `https://wa.me/${digits}`
-      : null;
-  return { telephone, whatsapp };
+  return `tel:${cleaned.replace(/[^\d+]/g, "")}`;
 }
 
 export async function generateMetadata({
@@ -73,10 +51,15 @@ export default async function ContactPage({ params }: ContactPageProps) {
   ]);
   const site = shell.site;
   const phone = site?.contactPhone ? phoneLinks(site.contactPhone) : null;
+  const whatsappUrl = site?.whatsappNumber
+    ? `https://wa.me/${site.whatsappNumber.replace(/\D/g, "")}`
+    : null;
   const hasContactDetails = Boolean(
     site?.contactEmail ||
       site?.contactPhone ||
+      site?.whatsappNumber ||
       site?.contactAddress ||
+      site?.workingHours ||
       shell.socialLinks.length > 0,
   );
 
@@ -96,16 +79,21 @@ export default async function ContactPage({ params }: ContactPageProps) {
               <div>
                 <dt>{translate("phone")}</dt>
                 <dd>
-                  {phone?.telephone ? (
-                    <a href={phone.telephone}>{site.contactPhone}</a>
+                  {phone ? (
+                    <a href={phone}>{site.contactPhone}</a>
                   ) : (
                     site.contactPhone
                   )}
-                  {phone?.whatsapp && (
-                    <a href={phone.whatsapp} rel="noreferrer" target="_blank">
-                      {translate("whatsapp")}
-                    </a>
-                  )}
+                </dd>
+              </div>
+            )}
+            {whatsappUrl && (
+              <div>
+                <dt>{translate("whatsapp")}</dt>
+                <dd>
+                  <a href={whatsappUrl} rel="noreferrer" target="_blank">
+                    {translate("whatsapp")}
+                  </a>
                 </dd>
               </div>
             )}
@@ -123,6 +111,12 @@ export default async function ContactPage({ params }: ContactPageProps) {
               <div>
                 <dt>{translate("address")}</dt>
                 <dd>{site.contactAddress}</dd>
+              </div>
+            )}
+            {site?.workingHours && (
+              <div>
+                <dt>{translate("workingHours")}</dt>
+                <dd>{site.workingHours}</dd>
               </div>
             )}
             {shell.socialLinks.length > 0 && (

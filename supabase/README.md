@@ -18,11 +18,17 @@ baseline schema; it adds an ownership field and RLS for account order reads,
 and does not backfill guest orders by matching customer details. Account order
 history for authenticated orders requires this migration to be applied.
 
+The additive `20261219030000_store_cms_ops_enhancements.sql` migration adds
+validated WhatsApp/working-hours fields, per-page legal review, configurable
+COD fees and free-shipping thresholds, and safe customer/public tracking
+timeline fields. It also hardens authenticated order idempotency replay so a
+customer cannot claim a guest order or another customer's order. The full
+baseline + ownership + enhancement migrations and bootstrap were applied in
+order in a local PGlite verification run; hosted Supabase remains unverified.
+
 Set `NEXT_PUBLIC_SITE_URL` to the canonical storefront origin and add the
 localized auth callback URLs to Supabase Auth's allowed redirect URLs before
 enabling email confirmation or password recovery in a deployed environment.
-Contact hours have no dedicated `site_settings` column in the current schema;
-publish such information in the structured `contact` content page instead.
 
 ## Create the first owner
 
@@ -65,12 +71,22 @@ rows in variant-id order, verifies published/purchasable products, recalculates
 prices, configured shipping and discounts in integer EGP piasters, reserves
 stock, saves immutable item snapshots, and enforces the idempotency key in one
 transaction. The server must validate the request with Zod and must never send
-the service-role key to a browser.
+the service-role key to a browser. The configured COD fee is snapshotted on the
+order, included in total reconciliation, and added to the total; a non-null
+free-shipping threshold waives the configured zone fee when the pre-discount
+item subtotal reaches that threshold. The default fee (`0`) and threshold
+(`NULL`) preserve baseline checkout math.
 
 Order tracking is available through `track_order`, which requires the order
-number and normalized matching phone and returns only status fields. Webhook
-event storage has a unique provider event ID and idempotency key; provider
-verification and payment mutation remain later-phase implementation work.
+number and normalized matching phone and returns only status fields, safe
+carrier/tracking references, shipment timestamps, and a status/timestamp
+timeline. A phone mismatch and an unknown order both return no rows. Signed-in
+customers can obtain the same safe timeline only for their own order through
+`get_customer_order_timeline`; internal status reasons and actor IDs are never
+returned. Baseline `orders`/`order_items` and shipment/history SELECT grants
+are authenticated-only and remain constrained by RLS. Webhook event storage
+has a unique provider event ID and idempotency key; provider verification and
+payment mutation remain later-phase implementation work.
 
 ## Fragrance sales gate
 

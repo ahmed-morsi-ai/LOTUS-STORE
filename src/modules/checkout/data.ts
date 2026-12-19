@@ -8,6 +8,19 @@ const checkoutOptionsSchema = z.object({
   cod_enabled: z.boolean(),
   online_payments_enabled: z.boolean(),
   maintenance_mode: z.boolean(),
+  cod_fee_piasters: z
+    .union([
+      z.number().int().safe().nonnegative(),
+      z.string().regex(/^\d+$/),
+    ])
+    .transform(String),
+  free_shipping_threshold_piasters: z
+    .union([
+      z.number().int().safe().nonnegative(),
+      z.string().regex(/^\d+$/),
+    ])
+    .transform(String)
+    .nullable(),
 });
 
 const shippingZoneSchema = z.object({
@@ -21,6 +34,8 @@ export type CheckoutOptions = Readonly<{
   codEnabled: boolean;
   onlinePaymentsEnabled: boolean;
   maintenanceMode: boolean;
+  codFeePiasters: string;
+  freeShippingThresholdPiasters: string | null;
   shippingZones: Array<{
     governorateCode: string;
     name: string;
@@ -36,6 +51,8 @@ export async function getCheckoutOptions(
       codEnabled: false,
       onlinePaymentsEnabled: false,
       maintenanceMode: true,
+      codFeePiasters: "0",
+      freeShippingThresholdPiasters: null,
       shippingZones: [],
     };
   }
@@ -44,7 +61,9 @@ export async function getCheckoutOptions(
   const [settingsResult, zonesResult] = await Promise.all([
     supabase
       .from("site_settings")
-      .select("cod_enabled, online_payments_enabled, maintenance_mode")
+      .select(
+        "cod_enabled, online_payments_enabled, maintenance_mode, cod_fee_piasters, free_shipping_threshold_piasters",
+      )
       .eq("id", 1)
       .maybeSingle(),
     supabase
@@ -65,6 +84,8 @@ export async function getCheckoutOptions(
       codEnabled: false,
       onlinePaymentsEnabled: false,
       maintenanceMode: true,
+      codFeePiasters: "0",
+      freeShippingThresholdPiasters: null,
       shippingZones: [],
     };
   }
@@ -81,6 +102,8 @@ export async function getCheckoutOptions(
       codEnabled: false,
       onlinePaymentsEnabled: false,
       maintenanceMode: true,
+      codFeePiasters: "0",
+      freeShippingThresholdPiasters: null,
       shippingZones: [],
     };
   }
@@ -90,6 +113,9 @@ export async function getCheckoutOptions(
     codEnabled: settings.data.cod_enabled,
     onlinePaymentsEnabled: settings.data.online_payments_enabled,
     maintenanceMode: settings.data.maintenance_mode,
+    codFeePiasters: settings.data.cod_fee_piasters,
+    freeShippingThresholdPiasters:
+      settings.data.free_shipping_threshold_piasters,
     shippingZones: zones.data.map((zone) => ({
       governorateCode: zone.governorate_code,
       name: locale === "ar" ? zone.name_ar : zone.name_en,

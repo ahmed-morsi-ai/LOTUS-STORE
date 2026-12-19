@@ -323,15 +323,11 @@ export async function placeOrder(
       console.error("Invalid stored idempotent order items", items.error);
       return { status: "unavailable" };
     }
-    if (
-      existing.data.customer_user_id !== customerUserId ||
-      !isSameSubmission(
-        existing.data,
-        items.data,
-        data,
-        shippingAddress,
-      )
-    ) {
+    if (existing.data.customer_user_id !== customerUserId) {
+      return { status: "idempotency_conflict" };
+    }
+
+    if (!isSameSubmission(existing.data, items.data, data, shippingAddress)) {
       return { status: "idempotency_conflict" };
     }
 

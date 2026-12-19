@@ -432,6 +432,13 @@ export function CheckoutForm({
             />
             <span>
               <strong>{translate("checkoutCod")}</strong>
+              {options.codEnabled && options.codFeePiasters !== "0" && (
+                <small>
+                  {translate("checkoutCodFee", {
+                    amount: formatPiasters(options.codFeePiasters, locale),
+                  })}
+                </small>
+              )}
               {!options.codEnabled && (
                 <small>{translate("checkoutCodUnavailable")}</small>
               )}
@@ -516,11 +523,24 @@ export function CheckoutForm({
               </dt>
               <dd>{formatPiasters(quote.shipping_piasters, locale)}</dd>
             </div>
+            {quote.cod_fee_piasters !== "0" && (
+              <div>
+                <dt>{translate("checkoutCodFeeLabel")}</dt>
+                <dd>{formatPiasters(quote.cod_fee_piasters, locale)}</dd>
+              </div>
+            )}
             <div className="checkout-review__total">
               <dt>{translate("checkoutTotal")}</dt>
               <dd>{formatPiasters(quote.total_piasters, locale)}</dd>
             </div>
           </dl>
+          {options.freeShippingThresholdPiasters !== null &&
+            BigInt(quote.subtotal_piasters) >=
+              BigInt(options.freeShippingThresholdPiasters) && (
+              <p className="checkout-form__success" role="status">
+                {translate("freeShippingThresholdReached")}
+              </p>
+            )}
           {quote.discount_code && (
             <p className="checkout-form__success" role="status">
               {translate("checkoutDiscountApplied", {

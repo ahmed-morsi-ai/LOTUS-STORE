@@ -57,6 +57,7 @@ export type CheckoutQuoteResult =
       subtotal_piasters: string;
       discount_piasters: string;
       shipping_piasters: string;
+      cod_fee_piasters: string;
       total_piasters: string;
       discount_code: string | null;
       shipping_name: string;
@@ -201,13 +202,22 @@ export async function buildCheckoutQuote(
     appliedCode = discount.data.code;
   }
 
-  const shipping = zone.data.fee_piasters;
-  const total = subtotal - discountAmount + shipping;
+  const threshold =
+    cartQuote.free_shipping_threshold_piasters === null
+      ? null
+      : BigInt(cartQuote.free_shipping_threshold_piasters);
+  const shipping =
+    threshold !== null && subtotal >= threshold
+      ? BigInt(0)
+      : zone.data.fee_piasters;
+  const codFee = BigInt(cartQuote.cod_fee_piasters);
+  const total = subtotal - discountAmount + shipping + codFee;
   return {
     ok: true,
     subtotal_piasters: subtotal.toString(),
     discount_piasters: discountAmount.toString(),
     shipping_piasters: shipping.toString(),
+    cod_fee_piasters: codFee.toString(),
     total_piasters: total.toString(),
     discount_code: appliedCode,
     shipping_name:

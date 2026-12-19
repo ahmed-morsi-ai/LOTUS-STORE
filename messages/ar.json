@@ -6,7 +6,8 @@
     "whatsapp": "راسلنا عبر واتساب",
     "email": "البريد الإلكتروني",
     "address": "العنوان",
-    "social": "التواصل الاجتماعي"
+    "social": "التواصل الاجتماعي",
+    "workingHours": "ساعات العمل"
   },
   "Auth": {
     "loginTitle": "تسجيل الدخول",
@@ -127,6 +128,11 @@
     "cartItemFragranceLocked": "بيع العطور غير مفعّل. لا يمكن إتمام شراء هذا المنتج.",
     "cartPriceChanged": "تغير السعر. راجع السعر الحالي قبل المتابعة.",
     "cartSubtotal": "المجموع الفرعي",
+    "checkoutCodFeeLabel": "رسوم الدفع عند الاستلام",
+    "checkoutCodFee": "رسوم إضافية: {amount}",
+    "freeShippingProgress": "التقدم نحو حد التوصيل المجاني المحدد",
+    "freeShippingThresholdRemaining": "أضف {amount} للوصول إلى حد التوصيل المجاني المحدد.",
+    "freeShippingThresholdReached": "تم بلوغ حد التوصيل المجاني المحدد.",
     "cartRefreshing": "جارٍ التحقق من الأسعار والتوفر الحالي...",
     "cartQuoteError": "تعذر التحقق من السلة. يرجى المحاولة مرة أخرى.",
     "checkoutConfigurationError": "لم يتم إعداد الدفع بعد.",
@@ -207,6 +213,11 @@
     "trackingPaymentStatus": "حالة الدفع",
     "trackingShipmentStatus": "حالة التوصيل",
     "trackingLastUpdated": "آخر تحديث",
+    "trackingCarrier": "شركة الشحن",
+    "trackingReference": "رقم التتبع",
+    "trackingShippedAt": "تاريخ الشحن",
+    "trackingDeliveredAt": "تاريخ التسليم",
+    "trackingTimeline": "السجل الزمني لحالة الطلب",
     "paymentStatusPending": "قيد الانتظار",
     "paymentStatusAuthorized": "تم التفويض",
     "paymentStatusPaid": "مدفوع",

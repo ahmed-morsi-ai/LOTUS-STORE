@@ -16,6 +16,33 @@ export function CartTotals({
   const translate = useTranslations("Storefront");
   const cart = useCart();
   const quote = cart.quote;
+  const shippingThreshold =
+    quote?.ok && quote.free_shipping_threshold_piasters !== null
+      ? BigInt(quote.free_shipping_threshold_piasters)
+      : null;
+  const subtotal =
+    quote?.ok && quote.subtotal_piasters !== null
+      ? BigInt(quote.subtotal_piasters)
+      : null;
+  const zero = BigInt(0);
+  const hundred = BigInt(100);
+  const shippingProgress =
+    shippingThreshold !== null && subtotal !== null
+      ? shippingThreshold === zero
+        ? 100
+        : Number(
+            ((subtotal * hundred) / shippingThreshold) > hundred
+              ? hundred
+              : (subtotal * hundred) / shippingThreshold,
+          )
+      : null;
+  const remainingForFreeShipping =
+    shippingThreshold !== null && subtotal !== null
+      ? (shippingThreshold > subtotal
+          ? shippingThreshold - subtotal
+            : zero
+        ).toString()
+      : null;
   const validItems =
     quote?.ok &&
     quote.items.length > 0 &&
@@ -69,6 +96,30 @@ export function CartTotals({
           <span>{translate("cartSubtotal")}</span>
           <strong>{formatPiasters(quote.subtotal_piasters, locale)}</strong>
         </p>
+      )}
+      {quote?.ok &&
+        quote.subtotal_piasters !== null &&
+        quote.cod_fee_piasters !== "0" && (
+        <p className="cart-totals__cod-fee">
+          <span>{translate("checkoutCodFeeLabel")}</span>
+          <strong>{formatPiasters(quote.cod_fee_piasters, locale)}</strong>
+        </p>
+      )}
+      {shippingProgress !== null && remainingForFreeShipping !== null && (
+        <div className="cart-totals__shipping-progress">
+          <p>
+            {remainingForFreeShipping === "0"
+              ? translate("freeShippingThresholdReached")
+              : translate("freeShippingThresholdRemaining", {
+                  amount: formatPiasters(remainingForFreeShipping, locale),
+                })}
+          </p>
+          <progress
+            aria-label={translate("freeShippingProgress")}
+            max={100}
+            value={shippingProgress}
+          />
+        </div>
       )}
       {message && (
         <p aria-live="polite" className="cart-totals__message" role="status">

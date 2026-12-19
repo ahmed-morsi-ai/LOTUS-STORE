@@ -48,11 +48,20 @@ const inventorySchema = z.object({
   reserved: z.number().int().nonnegative(),
 });
 
+const integerPiastersSchema = z
+  .union([
+    z.number().int().safe().nonnegative(),
+    z.string().regex(/^\d+$/),
+  ])
+  .transform(String);
+
 const siteSettingsSchema = z.object({
   show_prices: z.boolean(),
   cod_enabled: z.boolean(),
   online_payments_enabled: z.boolean(),
   maintenance_mode: z.boolean(),
+  cod_fee_piasters: integerPiastersSchema,
+  free_shipping_threshold_piasters: integerPiastersSchema.nullable(),
 });
 
 const colorSchema = z.string().trim().min(1).max(120);
@@ -75,6 +84,8 @@ export type CartQuoteResult =
       ok: true;
       items: CartQuoteItem[];
       subtotal_piasters: string | null;
+      cod_fee_piasters: string;
+      free_shipping_threshold_piasters: string | null;
       show_prices: boolean;
       cod_enabled: boolean;
       online_payments_enabled: boolean;
@@ -109,6 +120,8 @@ export async function buildCartQuote(
       ok: true,
       items: [],
       subtotal_piasters: "0",
+      cod_fee_piasters: "0",
+      free_shipping_threshold_piasters: null,
       show_prices: true,
       cod_enabled: false,
       online_payments_enabled: false,
@@ -137,7 +150,7 @@ export async function buildCartQuote(
     supabase
       .from("site_settings")
       .select(
-        "show_prices, cod_enabled, online_payments_enabled, maintenance_mode",
+        "show_prices, cod_enabled, online_payments_enabled, maintenance_mode, cod_fee_piasters, free_shipping_threshold_piasters",
       )
       .eq("id", 1)
       .maybeSingle(),
@@ -283,6 +296,9 @@ export async function buildCartQuote(
     ok: true,
     items,
     subtotal_piasters: subtotal,
+    cod_fee_piasters: settings.cod_fee_piasters,
+    free_shipping_threshold_piasters:
+      settings.free_shipping_threshold_piasters,
     show_prices: settings.show_prices,
     cod_enabled: settings.cod_enabled,
     online_payments_enabled: settings.online_payments_enabled,

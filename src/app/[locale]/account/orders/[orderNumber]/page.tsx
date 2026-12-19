@@ -120,6 +120,12 @@ export default async function AccountOrderPage({
   }
 
   const order = result.order;
+  const timeline = result.timeline;
+  const formatTimestamp = (value: string) =>
+    new Intl.DateTimeFormat(
+      locale === "ar" ? "ar-EG" : "en-EG",
+      { dateStyle: "medium", timeStyle: "short" },
+    ).format(new Date(value));
   return (
     <AccountPageShell locale={locale} title={title}>
       <section
@@ -155,7 +161,48 @@ export default async function AccountOrderPage({
             <dt>{accountTranslate("total")}</dt>
             <dd>{formatPiasters(order.total_piasters, locale)}</dd>
           </div>
+          {timeline.carrier_code && (
+            <div>
+              <dt>{storefrontTranslate("trackingCarrier")}</dt>
+              <dd>{timeline.carrier_code}</dd>
+            </div>
+          )}
+          {timeline.tracking_number && (
+            <div>
+              <dt>{storefrontTranslate("trackingReference")}</dt>
+              <dd>{timeline.tracking_number}</dd>
+            </div>
+          )}
+          {timeline.shipped_at && (
+            <div>
+              <dt>{storefrontTranslate("trackingShippedAt")}</dt>
+              <dd>{formatTimestamp(timeline.shipped_at)}</dd>
+            </div>
+          )}
+          {timeline.delivered_at && (
+            <div>
+              <dt>{storefrontTranslate("trackingDeliveredAt")}</dt>
+              <dd>{formatTimestamp(timeline.delivered_at)}</dd>
+            </div>
+          )}
         </dl>
+        {timeline.status_timeline.length > 0 && (
+          <>
+            <h3>{storefrontTranslate("trackingTimeline")}</h3>
+            <ol className="account-order-detail__timeline">
+              {timeline.status_timeline.map((item, index) => (
+                <li key={`${item.created_at}:${index}`}>
+                  <span>
+                    {storefrontTranslate(orderStatusKey[item.to_status])}
+                  </span>
+                  <time dateTime={item.created_at}>
+                    {formatTimestamp(item.created_at)}
+                  </time>
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
         <h3>{accountTranslate("items")}</h3>
         <ul className="account-order-detail__items">
           {result.items.map((item, index) => (

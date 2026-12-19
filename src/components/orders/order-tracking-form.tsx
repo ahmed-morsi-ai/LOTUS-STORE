@@ -134,7 +134,61 @@ export function OrderTrackingForm({
                 ).format(new Date(state.last_updated_at))}
               </dd>
             </div>
+            {state.carrier_code && (
+              <div>
+                <dt>{translate("trackingCarrier")}</dt>
+                <dd>{state.carrier_code}</dd>
+              </div>
+            )}
+            {state.tracking_number && (
+              <div>
+                <dt>{translate("trackingReference")}</dt>
+                <dd>{state.tracking_number}</dd>
+              </div>
+            )}
+            {state.shipped_at && (
+              <div>
+                <dt>{translate("trackingShippedAt")}</dt>
+                <dd>
+                  {new Intl.DateTimeFormat(
+                    locale === "ar" ? "ar-EG" : "en-EG",
+                    { dateStyle: "medium", timeStyle: "short" },
+                  ).format(new Date(state.shipped_at))}
+                </dd>
+              </div>
+            )}
+            {state.delivered_at && (
+              <div>
+                <dt>{translate("trackingDeliveredAt")}</dt>
+                <dd>
+                  {new Intl.DateTimeFormat(
+                    locale === "ar" ? "ar-EG" : "en-EG",
+                    { dateStyle: "medium", timeStyle: "short" },
+                  ).format(new Date(state.delivered_at))}
+                </dd>
+              </div>
+            )}
           </dl>
+          {state.status_timeline.length > 0 && (
+            <section aria-labelledby="tracking-timeline-title">
+              <h3 id="tracking-timeline-title">
+                {translate("trackingTimeline")}
+              </h3>
+              <ol className="tracking-result__timeline">
+                {state.status_timeline.map((item, index) => (
+                  <li key={`${item.created_at}:${index}`}>
+                    <span>{translate(orderStatusKey[item.to_status])}</span>
+                    <time dateTime={item.created_at}>
+                      {new Intl.DateTimeFormat(
+                        locale === "ar" ? "ar-EG" : "en-EG",
+                        { dateStyle: "medium", timeStyle: "short" },
+                      ).format(new Date(item.created_at))}
+                    </time>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
         </section>
       )}
     </div>

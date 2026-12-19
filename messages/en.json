@@ -6,7 +6,8 @@
     "whatsapp": "Message us on WhatsApp",
     "email": "Email",
     "address": "Address",
-    "social": "Social"
+    "social": "Social",
+    "workingHours": "Working hours"
   },
   "Auth": {
     "loginTitle": "Sign in",
@@ -127,6 +128,11 @@
     "cartItemFragranceLocked": "Fragrance sales are not enabled. This item cannot be checked out.",
     "cartPriceChanged": "The price changed. Review the current price before continuing.",
     "cartSubtotal": "Subtotal",
+    "checkoutCodFeeLabel": "Cash-on-delivery fee",
+    "checkoutCodFee": "Additional fee: {amount}",
+    "freeShippingProgress": "Progress toward the configured free-shipping threshold",
+    "freeShippingThresholdRemaining": "Add {amount} more to reach the configured free-shipping threshold.",
+    "freeShippingThresholdReached": "The configured free-shipping threshold has been reached.",
     "cartRefreshing": "Checking current availability and prices...",
     "cartQuoteError": "We could not verify your cart. Please try again.",
     "checkoutConfigurationError": "Checkout is not configured yet.",
@@ -207,6 +213,11 @@
     "trackingPaymentStatus": "Payment status",
     "trackingShipmentStatus": "Delivery status",
     "trackingLastUpdated": "Last updated",
+    "trackingCarrier": "Carrier",
+    "trackingReference": "Tracking reference",
+    "trackingShippedAt": "Shipped",
+    "trackingDeliveredAt": "Delivered",
+    "trackingTimeline": "Order status timeline",
     "paymentStatusPending": "Pending",
     "paymentStatusAuthorized": "Authorized",
     "paymentStatusPaid": "Paid",

@@ -62,8 +62,52 @@ const accountOrderItemSchema = z.object({
     .transform(String),
 });
 
+const orderTimelineSchema = z.object({
+  shipment_status: z
+    .enum([
+      "not_fulfilled",
+      "ready",
+      "shipped",
+      "delivered",
+      "exception",
+      "returned",
+      "cancelled",
+    ])
+    .nullable(),
+  carrier_code: z.string().nullable(),
+  tracking_number: z.string().nullable(),
+  shipped_at: z.string().datetime({ offset: true }).nullable(),
+  delivered_at: z.string().datetime({ offset: true }).nullable(),
+  status_timeline: z.array(
+    z.object({
+      from_status: z
+        .enum([
+          "pending_confirmation",
+          "confirmed",
+          "processing",
+          "shipped",
+          "delivered",
+          "cancelled",
+          "returned",
+        ])
+        .nullable(),
+      to_status: z.enum([
+        "pending_confirmation",
+        "confirmed",
+        "processing",
+        "shipped",
+        "delivered",
+        "cancelled",
+        "returned",
+      ]),
+      created_at: z.string().datetime({ offset: true }),
+    }),
+  ),
+});
+
 export type AccountOrder = z.infer<typeof accountOrderSchema>;
 export type AccountOrderItem = z.infer<typeof accountOrderItemSchema>;
+export type AccountOrderTimeline = z.infer<typeof orderTimelineSchema>;
 
 export async function requireAccountClient(
   locale: "ar" | "en",
@@ -159,5 +203,29 @@ export async function loadAccountOrder(
     return { status: "unavailable" as const };
   }
 
-  return { status: "ready" as const, order: order.data, items: items.data };
+  const timelineResult = await supabase.rpc(
+    "get_customer_order_timeline",
+    { p_order_number: orderNumber },
+  );
+  if (timelineResult.error) {
+    console.error("Unable to load customer order timeline", timelineResult.error);
+    return { status: "unavailable" as const };
+  }
+  const timeline = z
+    .array(orderTimelineSchema)
+    .safeParse(timelineResult.data ?? []);
+  if (!timeline.success || timeline.data.length !== 1) {
+    console.error(
+      "Invalid customer order timeline response",
+      timeline.success ? timeline.data : timeline.error,
+    );
+    return { status: "unavailable" as const };
+  }
+
+  return {
+    status: "ready" as const,
+    order: order.data,
+    items: items.data,
+    timeline: timeline.data[0],
+  };
 }

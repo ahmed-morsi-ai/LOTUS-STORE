@@ -40,6 +40,33 @@ const trackingResultSchema = z.array(
       "cancelled",
     ]),
     last_updated_at: z.string().datetime({ offset: true }),
+    carrier_code: z.string().nullable(),
+    tracking_number: z.string().nullable(),
+    shipped_at: z.string().datetime({ offset: true }).nullable(),
+    delivered_at: z.string().datetime({ offset: true }).nullable(),
+    status_timeline: z.array(
+      z.object({
+        from_status: z.enum([
+          "pending_confirmation",
+          "confirmed",
+          "processing",
+          "shipped",
+          "delivered",
+          "cancelled",
+          "returned",
+        ]).nullable(),
+        to_status: z.enum([
+          "pending_confirmation",
+          "confirmed",
+          "processing",
+          "shipped",
+          "delivered",
+          "cancelled",
+          "returned",
+        ]),
+        created_at: z.string().datetime({ offset: true }),
+      }),
+    ),
   }),
 );
 
@@ -59,6 +86,13 @@ export type TrackingState =
         typeof trackingResultSchema
       >[number]["shipment_status"];
       last_updated_at: string;
+      carrier_code: string | null;
+      tracking_number: string | null;
+      shipped_at: string | null;
+      delivered_at: string | null;
+      status_timeline: z.infer<
+        typeof trackingResultSchema
+      >[number]["status_timeline"];
     };
 
 export async function trackOrder(
@@ -104,5 +138,10 @@ export async function trackOrder(
     payment_status: order.payment_status,
     shipment_status: order.shipment_status,
     last_updated_at: order.last_updated_at,
+    carrier_code: order.carrier_code,
+    tracking_number: order.tracking_number,
+    shipped_at: order.shipped_at,
+    delivered_at: order.delivered_at,
+    status_timeline: order.status_timeline,
   };
 }

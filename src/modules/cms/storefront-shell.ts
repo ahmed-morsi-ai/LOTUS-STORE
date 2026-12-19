@@ -17,6 +17,13 @@ const emailSchema = z
   .union([z.string().trim().email(), z.literal("")])
   .nullable()
   .transform((value) => value || null);
+const whatsappNumberSchema = z
+  .union([
+    z.string().regex(/^\+?[1-9][0-9]{7,14}$/),
+    z.literal(""),
+  ])
+  .nullable()
+  .transform((value) => value || null);
 
 const siteSettingsSchema = z.object({
   brand_name_ar: optionalTextSchema,
@@ -27,8 +34,11 @@ const siteSettingsSchema = z.object({
   show_prices: z.boolean(),
   contact_email: emailSchema,
   contact_phone: optionalTextSchema,
+  whatsapp_number: whatsappNumberSchema,
   contact_address_ar: optionalTextSchema,
   contact_address_en: optionalTextSchema,
+  working_hours_ar: optionalTextSchema,
+  working_hours_en: optionalTextSchema,
   legal_draft_notice_enabled: z.boolean(),
 });
 
@@ -87,7 +97,9 @@ export type StorefrontShellData = {
     } | null;
     contactEmail: string | null;
     contactPhone: string | null;
+    whatsappNumber: string | null;
     contactAddress: string | null;
+    workingHours: string | null;
     legalDraftNoticeEnabled: boolean;
   } | null;
   announcements: Array<{
@@ -136,7 +148,7 @@ export const getStorefrontShell = cache(
       supabase
         .from("site_settings")
         .select(
-          "brand_name_ar, brand_name_en, tagline_ar, tagline_en, logo_asset_id, show_prices, contact_email, contact_phone, contact_address_ar, contact_address_en, legal_draft_notice_enabled",
+          "brand_name_ar, brand_name_en, tagline_ar, tagline_en, logo_asset_id, show_prices, contact_email, contact_phone, whatsapp_number, contact_address_ar, contact_address_en, working_hours_ar, working_hours_en, legal_draft_notice_enabled",
         )
         .eq("id", 1)
         .maybeSingle(),
@@ -249,10 +261,15 @@ export const getStorefrontShell = cache(
             logo,
             contactEmail: settings.contact_email,
             contactPhone: settings.contact_phone,
+            whatsappNumber: settings.whatsapp_number,
             contactAddress:
               locale === "ar"
                 ? settings.contact_address_ar
                 : settings.contact_address_en,
+            workingHours:
+              locale === "ar"
+                ? settings.working_hours_ar
+                : settings.working_hours_en,
             legalDraftNoticeEnabled: settings.legal_draft_notice_enabled,
           }
         : null,

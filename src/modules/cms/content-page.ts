@@ -28,6 +28,7 @@ const pageSchema = z.object({
   seo_title_en: z.string().nullable(),
   seo_description_ar: z.string().nullable(),
   seo_description_en: z.string().nullable(),
+  requires_legal_review: z.boolean(),
 });
 
 const collectionProductSchema = z.object({
@@ -43,9 +44,6 @@ export type ContentPageData = Readonly<{
   showLegalDraftNotice: boolean;
   blocks: HomepageBlock[];
 }>;
-
-const legalPageSlugPattern =
-  /(?:^|-)(?:privacy|terms|shipping|return|returns|exchange|consumer|policy|policies)(?:-|$)/;
 
 function localize(
   arabic: string | null,
@@ -76,7 +74,7 @@ export const getContentPage = cache(
     const pageResult = await supabase
       .from("content_pages")
       .select(
-        "id, slug, title_ar, title_en, seo_title_ar, seo_title_en, seo_description_ar, seo_description_en",
+        "id, slug, title_ar, title_en, seo_title_ar, seo_title_en, seo_description_ar, seo_description_en, requires_legal_review",
       )
       .eq("slug", slug)
       .eq("status", "published")
@@ -197,8 +195,10 @@ export const getContentPage = cache(
         locale,
       ),
       showLegalDraftNotice:
-        Boolean(shell.site?.legalDraftNoticeEnabled) &&
-        legalPageSlugPattern.test(page.slug),
+        Boolean(
+          shell.site?.legalDraftNoticeEnabled &&
+            page.requires_legal_review,
+        ),
       blocks,
     };
   },
