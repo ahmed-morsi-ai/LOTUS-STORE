@@ -25,6 +25,15 @@ import { ProductVariantsManager } from "@/components/admin/product-variants-mana
 import { ProductCompliancePanel } from "@/components/admin/product-compliance-panel";
 import { OwnerProductCostsPanel } from "@/components/admin/owner-product-costs-panel";
 
+const MEASUREMENTS_JSON_EXAMPLE = JSON.stringify([
+  {
+    size: "M",
+    measurements: [
+      { label_ar: "الصدر", label_en: "Chest", value_cm: 96 },
+    ],
+  },
+]);
+
 type ProductManagerProps = Readonly<{
   locale: AdminLocale;
   data?: ProductEditorData;
@@ -117,14 +126,21 @@ function ProductDetailFields({
   productType,
   details,
   translate,
+  measurementsJsonPlaceholder,
 }: Readonly<{
   productType: ProductType;
   details?: ProductDetails;
   translate: (key: string) => string;
+  measurementsJsonPlaceholder: string;
 }>) {
   return (
-    <fieldset className="admin-product-details">
-      <legend>{translate("productDetails")}</legend>
+    <section
+      className="admin-product-details"
+      aria-labelledby="admin-product-details-heading"
+    >
+      <h2 id="admin-product-details-heading">
+        {translate("productDetails")}
+      </h2>
       <div className="admin-product-details__fields">
         {(productType === "fashion"
           ? fashionTextFields
@@ -178,9 +194,13 @@ function ProductDetailFields({
             <textarea
               name="measurements_cm"
               defaultValue={detailJsonValue(details, "measurements_cm")}
+              placeholder={measurementsJsonPlaceholder}
               rows={5}
               spellCheck={false}
             />
+            <small className="admin-product-field-hint">
+              {translate("measurementsJsonHint")}
+            </small>
           </label>
         )}
         <label className="admin-product-details__json">
@@ -193,7 +213,7 @@ function ProductDetailFields({
           />
         </label>
       </div>
-    </fieldset>
+    </section>
   );
 }
 
@@ -380,6 +400,10 @@ export function ProductManager({
           productType={productType}
           details={selectedDetails}
           translate={translate}
+          measurementsJsonPlaceholder={translate(
+            "measurementsJsonPlaceholder",
+            { example: MEASUREMENTS_JSON_EXAMPLE },
+          )}
         />
         <label>
           {translate("status")}
@@ -390,14 +414,6 @@ export function ProductManager({
           </select>
         </label>
       </form>
-
-      {data && (
-        <ProductGalleryManager
-          locale={locale}
-          productId={data.product.id}
-          initialGallery={data.gallery}
-        />
-      )}
 
       <div className="admin-form-actions admin-product-actions">
         <button
@@ -445,6 +461,14 @@ export function ProductManager({
         <p className="admin-form-message" role="status" aria-live="polite">
           {message}
         </p>
+      )}
+
+      {data && (
+        <ProductGalleryManager
+          locale={locale}
+          productId={data.product.id}
+          initialGallery={data.gallery}
+        />
       )}
 
       {data && (

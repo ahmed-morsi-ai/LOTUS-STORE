@@ -477,6 +477,8 @@
       "notes_base_ar": "المكونات الأساسية بالعربية، مكوّن واحد في كل سطر",
       "notes_base_en": "المكونات الأساسية بالإنجليزية، مكوّن واحد في كل سطر",
       "measurementsJson": "قياسات الملابس لكل مقاس (JSON، بالسنتيمتر)",
+      "measurementsJsonPlaceholder": "مثال: {example}",
+      "measurementsJsonHint": "يحتوي كل عنصر على size ومصفوفة measurements؛ ويحتوي كل قياس على label_ar وlabel_en وvalue_cm موجب.",
       "customAttributesJson": "خصائص إضافية منظّمة (JSON)",
       "save": "حفظ المنتج",
       "saveSuccess": "تم حفظ المنتج.",

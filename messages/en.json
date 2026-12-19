@@ -477,6 +477,8 @@
       "notes_base_ar": "Base notes in Arabic, one per line",
       "notes_base_en": "Base notes in English, one per line",
       "measurementsJson": "Garment measurements by size (JSON, centimeters)",
+      "measurementsJsonPlaceholder": "Example: {example}",
+      "measurementsJsonHint": "Each entry needs a size and measurements array; each measurement requires label_ar, label_en, and a positive value_cm.",
       "customAttributesJson": "Additional structured attributes (JSON)",
       "save": "Save product",
       "saveSuccess": "Product saved.",
