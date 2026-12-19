@@ -88,9 +88,14 @@ export default async function AdminProductsPage({
           <h1>{translate("title")}</h1>
           <p>{translate("description")}</p>
         </div>
-        <Link className="admin-button" href="/admin/products/new">
-          {translate("createProduct")}
-        </Link>
+        <div className="admin-product-page-heading__actions">
+          <Link className="admin-button admin-button--secondary" href="/admin/products/ai">
+            {translate("createWithAI")}
+          </Link>
+          <Link className="admin-button" href="/admin/products/new">
+            {translate("createProduct")}
+          </Link>
+        </div>
       </header>
 
       <form

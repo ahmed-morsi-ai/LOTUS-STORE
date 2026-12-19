@@ -197,6 +197,7 @@ function ProductDetailFields({
               placeholder={measurementsJsonPlaceholder}
               rows={5}
               spellCheck={false}
+              dir="ltr"
             />
             <small className="admin-product-field-hint">
               {translate("measurementsJsonHint")}
@@ -210,6 +211,7 @@ function ProductDetailFields({
             defaultValue={detailJsonValue(details, "custom_attributes")}
             rows={5}
             spellCheck={false}
+            dir="ltr"
           />
         </label>
       </div>

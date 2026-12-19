@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, useRef } from "react";
+import { useState, useRef, useId } from "react";
 import { useTranslations } from "next-intl";
 import type { AdminLocale } from "@/lib/auth/admin";
 import {
@@ -36,6 +36,7 @@ export function MediaAssetPicker({
 }: MediaAssetPickerProps) {
   const translate = useTranslations("Admin.Media");
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = `${useId()}-media-picker-title`;
   const [assets, setAssets] = useState<MediaAsset[]>([]);
   const [query, setQuery] = useState("");
   const [mimeType, setMimeType] = useState<MediaMimeType | null>(null);
@@ -123,12 +124,12 @@ export function MediaAssetPicker({
       <dialog
         ref={dialogRef}
         className="media-picker__dialog"
-        aria-labelledby="media-picker-title"
+        aria-labelledby={titleId}
         onClose={() => setMessage("")}
       >
         <div className="media-picker__dialog-inner">
           <div className="media-picker__dialog-heading">
-            <h2 id="media-picker-title">{translate("pickerTitle")}</h2>
+            <h2 id={titleId}>{translate("pickerTitle")}</h2>
             <button
               type="button"
               className="admin-button admin-button--secondary"
