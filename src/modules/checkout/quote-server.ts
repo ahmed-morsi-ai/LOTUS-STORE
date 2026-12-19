@@ -1,6 +1,8 @@
 import "server-only";
 
 import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+import { isPublicSupabaseConfigured } from "@/lib/supabase/env";
 import { getServiceRoleClient } from "@/lib/supabase/service-role";
 import { buildCartQuote } from "@/modules/cart/quote-server";
 import { cartLinesSchema } from "@/modules/cart/cart-state";
@@ -115,13 +117,14 @@ export async function buildCheckoutQuote(
   }
 
   const service = getServiceRoleClient();
-  if (!service.configured) {
+  if (!service.configured || !isPublicSupabaseConfigured()) {
     return { ok: false, reason: "configuration" };
   }
 
+  const supabase = await createClient();
   const governorateCode = parsed.data.governorate_code.toLowerCase();
   const [zoneResult, discountResult] = await Promise.all([
-    service.client
+    supabase
       .from("shipping_zones")
       .select("governorate_code, fee_piasters, name_ar, name_en")
       .eq("governorate_code", governorateCode)

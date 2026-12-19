@@ -3,8 +3,7 @@
 ## Apply the schema
 
 Apply migrations in filename order to a new Supabase project. For the current
-Phase 4 schema, run
-`migrations/20261218170000_store_schema.sql` once, then run `bootstrap.sql`.
+schema, run the migration files in filename order, then run `bootstrap.sql`.
 The bootstrap creates only the singleton `site_settings` row with safe feature
 defaults; it does not create products, prices, categories, collections, media,
 navigation, homepage copy, legal text, users, or sample orders.
@@ -12,6 +11,18 @@ navigation, homepage copy, legal text, users, or sample orders.
 The migration expects the standard Supabase `auth` and `storage` schemas and
 the built-in `anon`, `authenticated`, and `service_role` database roles. Do not
 run it against a database containing conflicting LOTUS tables or types.
+
+The additive `20261219021800_customer_order_ownership.sql` migration is not
+applied by the application or build. Apply it only after review and after the
+baseline schema; it adds an ownership field and RLS for account order reads,
+and does not backfill guest orders by matching customer details. Account order
+history for authenticated orders requires this migration to be applied.
+
+Set `NEXT_PUBLIC_SITE_URL` to the canonical storefront origin and add the
+localized auth callback URLs to Supabase Auth's allowed redirect URLs before
+enabling email confirmation or password recovery in a deployed environment.
+Contact hours have no dedicated `site_settings` column in the current schema;
+publish such information in the structured `contact` content page instead.
 
 ## Create the first owner
 

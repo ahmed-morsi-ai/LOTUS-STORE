@@ -2,6 +2,8 @@ import "server-only";
 
 import { z } from "zod";
 import { resolveProductPurchaseGate } from "@/lib/fragrance-gate";
+import { createClient } from "@/lib/supabase/server";
+import { isPublicSupabaseConfigured } from "@/lib/supabase/env";
 import { getServiceRoleClient } from "@/lib/supabase/service-role";
 import { cartLinesSchema } from "@/modules/cart/cart-state";
 
@@ -115,13 +117,14 @@ export async function buildCartQuote(
   }
 
   const service = getServiceRoleClient();
-  if (!service.configured) {
+  if (!service.configured || !isPublicSupabaseConfigured()) {
     return { ok: false, reason: "configuration" };
   }
 
+  const supabase = await createClient();
   const variantIds = lines.map((line) => line.variant_id);
   const [variantsResult, inventoryResult, settingsResult] = await Promise.all([
-    service.client
+    supabase
       .from("product_variants")
       .select(
         "id, product_id, sku, size_label, volume_ml, price_piasters, is_active, attributes",
@@ -131,7 +134,7 @@ export async function buildCartQuote(
       .from("inventory_items")
       .select("variant_id, on_hand, reserved")
       .in("variant_id", variantIds),
-    service.client
+    supabase
       .from("site_settings")
       .select(
         "show_prices, cod_enabled, online_payments_enabled, maintenance_mode",
@@ -167,7 +170,7 @@ export async function buildCartQuote(
   }
 
   const productIds = [...new Set(variants.map((variant) => variant.product_id))];
-  const productsResult = await service.client
+  const productsResult = await supabase
     .from("storefront_products")
     .select("id, slug, department, name_ar, name_en, can_purchase")
     .in("id", productIds);

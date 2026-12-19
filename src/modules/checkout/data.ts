@@ -1,7 +1,8 @@
 import "server-only";
 
 import { z } from "zod";
-import { getServiceRoleClient } from "@/lib/supabase/service-role";
+import { createClient } from "@/lib/supabase/server";
+import { isPublicSupabaseConfigured } from "@/lib/supabase/env";
 
 const checkoutOptionsSchema = z.object({
   cod_enabled: z.boolean(),
@@ -29,8 +30,7 @@ export type CheckoutOptions = Readonly<{
 export async function getCheckoutOptions(
   locale: "ar" | "en",
 ): Promise<CheckoutOptions> {
-  const service = getServiceRoleClient();
-  if (!service.configured) {
+  if (!isPublicSupabaseConfigured()) {
     return {
       status: "configuration",
       codEnabled: false,
@@ -40,13 +40,14 @@ export async function getCheckoutOptions(
     };
   }
 
+  const supabase = await createClient();
   const [settingsResult, zonesResult] = await Promise.all([
-    service.client
+    supabase
       .from("site_settings")
       .select("cod_enabled, online_payments_enabled, maintenance_mode")
       .eq("id", 1)
       .maybeSingle(),
-    service.client
+    supabase
       .from("shipping_zones")
       .select("governorate_code, name_ar, name_en")
       .eq("is_active", true)

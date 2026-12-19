@@ -129,6 +129,170 @@ a {
   color: var(--text-secondary);
 }
 
+.contact-page {
+  display: grid;
+  gap: var(--space-6);
+  min-height: 55vh;
+  align-content: start;
+  padding-block: var(--space-12) var(--space-16);
+}
+
+.contact-page__title {
+  margin: 0;
+  font-family: var(--font-cormorant), var(--font-ibm-plex-arabic), serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 500;
+}
+
+.contact-page__empty {
+  max-width: 38rem;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.contact-page__details {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 46rem;
+  margin: 0;
+}
+
+.contact-page__details > div {
+  display: grid;
+  grid-template-columns: minmax(7rem, 0.4fr) minmax(0, 1fr);
+  gap: var(--space-3);
+  border-block-end: 1px solid var(--border-subtle);
+  padding-block: var(--space-3);
+}
+
+.contact-page__details dt {
+  font-weight: 700;
+}
+
+.contact-page__details dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.contact-page__details ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-page,
+.account-page {
+  display: grid;
+  gap: var(--space-6);
+  padding-block: var(--space-12) var(--space-16);
+}
+
+.auth-page {
+  width: min(100%, 32rem);
+  margin-inline: auto;
+}
+
+.auth-page__title,
+.account-page__title {
+  margin: 0;
+  font-family: var(--font-cormorant), var(--font-ibm-plex-arabic), serif;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 500;
+}
+
+.auth-form,
+.account-profile-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.auth-page__navigation,
+.account-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+}
+
+.account-navigation form {
+  margin-inline-start: auto;
+}
+
+.auth-page__notice,
+.account-page__message,
+.auth-form__message,
+.account-profile-form__message {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.account-order-list,
+.account-order-detail__items {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account-order-card,
+.account-order-detail {
+  display: grid;
+  gap: var(--space-3);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  background: var(--surface-raised);
+  padding: var(--space-4);
+}
+
+.account-order-card h2,
+.account-order-detail h2,
+.account-order-detail h3,
+.account-order-detail h4,
+.account-order-card p,
+.account-order-detail p {
+  margin: 0;
+}
+
+.account-order-card__link {
+  width: fit-content;
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}
+
+.account-order-detail__summary {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.account-order-detail__summary > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  border-block-end: 1px solid var(--border-subtle);
+  padding-block-end: var(--space-2);
+}
+
+.account-order-detail__summary dd {
+  margin: 0;
+}
+
+.account-order-detail__item {
+  display: grid;
+  gap: var(--space-2);
+  border-block-start: 1px solid var(--border-subtle);
+  padding-block-start: var(--space-3);
+}
+
 .language-switch {
   margin-block-start: var(--space-4);
   color: var(--action-primary);
@@ -1020,6 +1184,16 @@ a {
   font-family: var(--font-cormorant), var(--font-ibm-plex-arabic), serif;
   font-size: clamp(2rem, 5vw, 4rem);
   font-weight: 500;
+}
+
+.legal-draft-notice {
+  width: fit-content;
+  max-width: 100%;
+  margin: 0;
+  border-inline-start: 3px solid var(--color-gold);
+  background: var(--surface-raised);
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-primary);
 }
 
 .homepage-spacer--small {

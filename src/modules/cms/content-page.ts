@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { z } from "zod";
+import { isPublicSupabaseConfigured } from "@/lib/supabase/env";
 import { createClient } from "@/lib/supabase/server";
 import {
   cmsBlockSchema,
@@ -39,8 +40,12 @@ export type ContentPageData = Readonly<{
   title: string;
   seoTitle: string | null;
   seoDescription: string | null;
+  showLegalDraftNotice: boolean;
   blocks: HomepageBlock[];
 }>;
+
+const legalPageSlugPattern =
+  /(?:^|-)(?:privacy|terms|shipping|return|returns|exchange|consumer|policy|policies)(?:-|$)/;
 
 function localize(
   arabic: string | null,
@@ -60,6 +65,9 @@ export const getContentPage = cache(
       .string()
       .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
       .parse(requestedSlug);
+    if (!isPublicSupabaseConfigured()) {
+      return null;
+    }
     const [supabase, shell] = await Promise.all([
       createClient(),
       getStorefrontShell(locale),
@@ -188,6 +196,9 @@ export const getContentPage = cache(
         page.seo_description_en,
         locale,
       ),
+      showLegalDraftNotice:
+        Boolean(shell.site?.legalDraftNoticeEnabled) &&
+        legalPageSlugPattern.test(page.slug),
       blocks,
     };
   },

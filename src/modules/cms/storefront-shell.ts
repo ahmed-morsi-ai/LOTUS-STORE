@@ -29,6 +29,7 @@ const siteSettingsSchema = z.object({
   contact_phone: optionalTextSchema,
   contact_address_ar: optionalTextSchema,
   contact_address_en: optionalTextSchema,
+  legal_draft_notice_enabled: z.boolean(),
 });
 
 const logoAssetSchema = z.object({
@@ -87,6 +88,7 @@ export type StorefrontShellData = {
     contactEmail: string | null;
     contactPhone: string | null;
     contactAddress: string | null;
+    legalDraftNoticeEnabled: boolean;
   } | null;
   announcements: Array<{
     id: string;
@@ -134,7 +136,7 @@ export const getStorefrontShell = cache(
       supabase
         .from("site_settings")
         .select(
-          "brand_name_ar, brand_name_en, tagline_ar, tagline_en, logo_asset_id, show_prices, contact_email, contact_phone, contact_address_ar, contact_address_en",
+          "brand_name_ar, brand_name_en, tagline_ar, tagline_en, logo_asset_id, show_prices, contact_email, contact_phone, contact_address_ar, contact_address_en, legal_draft_notice_enabled",
         )
         .eq("id", 1)
         .maybeSingle(),
@@ -251,6 +253,7 @@ export const getStorefrontShell = cache(
               locale === "ar"
                 ? settings.contact_address_ar
                 : settings.contact_address_en,
+            legalDraftNoticeEnabled: settings.legal_draft_notice_enabled,
           }
         : null,
       announcements: announcements.map((item) => ({

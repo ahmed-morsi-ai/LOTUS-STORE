@@ -3,6 +3,8 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { isPublicSupabaseConfigured } from "@/lib/supabase/env";
+import { createClient } from "@/lib/supabase/server";
 import { getServiceRoleClient } from "@/lib/supabase/service-role";
 import { buildCartQuote } from "@/modules/cart/quote-server";
 import { cartLinesSchema } from "@/modules/cart/cart-state";
@@ -64,6 +66,7 @@ const rpcResultSchema = z.array(
 
 const existingOrderSchema = z.object({
   id: z.string().uuid(),
+  customer_user_id: z.string().uuid().nullable(),
   order_number: z.string().regex(/^LOT-[A-F0-9]{12}$/),
   status: z.enum([
     "pending_confirmation",
@@ -146,6 +149,9 @@ function mapRpcError(message: string) {
     return "invalid_shipping" as const;
   }
   if (message.includes("Idempotency key is already associated")) {
+    return "idempotency_conflict" as const;
+  }
+  if (message.includes("Order account ownership conflict")) {
     return "idempotency_conflict" as const;
   }
   if (
@@ -254,6 +260,18 @@ export async function placeOrder(
   }
 
   const data = parsed.data;
+  let customerUserId: string | null = null;
+  if (isPublicSupabaseConfigured()) {
+    const userClient = await createClient();
+    const { data: verified, error: verifyError } =
+      await userClient.auth.getUser();
+    if (verifyError && verifyError.name !== "AuthSessionMissingError") {
+      console.error("Unable to verify checkout customer session", verifyError);
+      return { status: "unavailable" };
+    }
+    customerUserId = verified.user?.id ?? null;
+  }
+
   const service = getServiceRoleClient();
   if (!service.configured) {
     return { status: "configuration" };
@@ -272,7 +290,7 @@ export async function placeOrder(
   const existingResult = await service.client
     .from("orders")
     .select(
-      "id, order_number, status, total_piasters, customer_name, customer_phone_normalized, customer_email, shipping_address, locale, discount_code_snapshot",
+      "id, customer_user_id, order_number, status, total_piasters, customer_name, customer_phone_normalized, customer_email, shipping_address, locale, discount_code_snapshot",
     )
     .eq("idempotency_key", data.idempotency_key)
     .maybeSingle();
@@ -306,6 +324,7 @@ export async function placeOrder(
       return { status: "unavailable" };
     }
     if (
+      existing.data.customer_user_id !== customerUserId ||
       !isSameSubmission(
         existing.data,
         items.data,
@@ -359,7 +378,7 @@ export async function placeOrder(
     };
   }
 
-  const result = await service.client.rpc("create_order", {
+  const orderArgs = {
     p_idempotency_key: data.idempotency_key,
     p_customer_name: data.customer_name,
     p_customer_phone: data.customer_phone,
@@ -368,7 +387,13 @@ export async function placeOrder(
     p_locale: data.locale,
     p_items: data.lines,
     p_discount_code: data.discount_code || null,
-  });
+  };
+  const result = customerUserId
+    ? await service.client.rpc("create_customer_order", {
+        ...orderArgs,
+        p_customer_user_id: customerUserId,
+      })
+    : await service.client.rpc("create_order", orderArgs);
 
   if (result.error) {
     console.error("Atomic order creation failed", result.error);
