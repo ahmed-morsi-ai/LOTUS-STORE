@@ -10,6 +10,7 @@ import { setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { StorefrontChrome } from "@/components/storefront/storefront-chrome";
+import { CartProvider } from "@/components/storefront/cart-provider";
 import { getStorefrontShell } from "@/modules/cms/storefront-shell";
 import "../globals.css";
 
@@ -83,8 +84,10 @@ export default async function LocaleLayout({
     >
       <body>
         <NextIntlClientProvider>
-          <StorefrontChrome data={shell} locale={locale} />
-          {children}
+          <CartProvider locale={locale}>
+            <StorefrontChrome data={shell} locale={locale} />
+            {children}
+          </CartProvider>
         </NextIntlClientProvider>
       </body>
     </html>

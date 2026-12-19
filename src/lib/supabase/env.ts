@@ -11,3 +11,10 @@ export function getPublicSupabaseEnv() {
     publishableKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
   });
 }
+
+export function isPublicSupabaseConfigured() {
+  return publicSupabaseEnvSchema.safeParse({
+    url: process.env.NEXT_PUBLIC_SUPABASE_URL,
+    publishableKey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
+  }).success;
+}

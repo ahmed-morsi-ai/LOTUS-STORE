@@ -2,6 +2,7 @@ import { cache } from "react";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { resolveProductPurchaseGate } from "@/lib/fragrance-gate";
+import { getServiceRoleClient } from "@/lib/supabase/service-role";
 import { loadPublicMediaAssets } from "@/modules/media/public-assets";
 import {
   getStorefrontShell,
@@ -96,6 +97,7 @@ export type ProductPageData = {
     volumeMl: number | null;
     color: string | null;
     pricePiasters: number | null;
+    inStock: boolean | null;
   }>;
   gallery: Array<{ url: string; alt: string }>;
 };
@@ -504,6 +506,49 @@ export const getProductPage = cache(
 
     throwOnQueryError("product variants", variantsResult.error);
     const variants = z.array(variantSchema).parse(variantsResult.data ?? []);
+    const inventoryByVariantId = new Map<string, number>();
+    const service = getServiceRoleClient();
+    if (service.configured && variants.length > 0) {
+      const inventoryResult = await service.client
+        .from("inventory_items")
+        .select("variant_id, on_hand, reserved")
+        .in(
+          "variant_id",
+          variants.map((variant) => variant.id),
+        );
+
+      if (inventoryResult.error) {
+        console.error(
+          "Unable to load product availability",
+          inventoryResult.error,
+        );
+        throw new Error("Unable to load product availability");
+      }
+
+      const inventoryRows = z
+        .array(
+          z.object({
+            variant_id: z.string().uuid(),
+            on_hand: z.number().int().nonnegative(),
+            reserved: z.number().int().nonnegative(),
+          }),
+        )
+        .safeParse(inventoryResult.data ?? []);
+      if (!inventoryRows.success) {
+        console.error(
+          "Invalid product availability response",
+          inventoryRows.error,
+        );
+        throw new Error("Unable to load product availability");
+      }
+
+      for (const row of inventoryRows.data) {
+        inventoryByVariantId.set(
+          row.variant_id,
+          Math.max(0, row.on_hand - row.reserved),
+        );
+      }
+    }
     const mediaResult = await supabase
       .from("product_media")
       .select("product_id, media_asset_id, is_primary, sort_order")
@@ -580,6 +625,9 @@ export const getProductPage = cache(
           volumeMl: variant.volume_ml,
           color: colorResult.success ? colorResult.data : null,
           pricePiasters: showPrices ? variant.price_piasters : null,
+          inStock: service.configured
+            ? (inventoryByVariantId.get(variant.id) ?? 0) > 0
+            : null,
         };
       }),
       gallery: productMedia.flatMap((item) => {

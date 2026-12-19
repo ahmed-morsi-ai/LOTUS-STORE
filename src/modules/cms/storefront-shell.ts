@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import { isPublicSupabaseConfigured } from "@/lib/supabase/env";
 import {
   publicHttpUrlSchema,
   safeCmsHrefSchema,
@@ -112,6 +113,16 @@ export type StorefrontShellData = {
 export const getStorefrontShell = cache(
   async (requestedLocale: string): Promise<StorefrontShellData> => {
     const locale = localeSchema.parse(requestedLocale);
+    if (!isPublicSupabaseConfigured()) {
+      return {
+        site: null,
+        announcements: [],
+        primaryNavigation: [],
+        footerNavigation: [],
+        socialLinks: [],
+      };
+    }
+
     const supabase = await createClient();
 
     const [

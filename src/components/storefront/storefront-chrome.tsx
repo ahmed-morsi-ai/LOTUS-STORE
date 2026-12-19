@@ -2,6 +2,7 @@ import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui/container";
 import { CmsLink } from "@/components/storefront/cms-link";
+import { CartControl } from "@/components/storefront/cart-control";
 import { Link } from "@/i18n/navigation";
 import type {
   StorefrontLocale,
@@ -96,6 +97,8 @@ export function StorefrontChrome({ data, locale }: StorefrontChromeProps) {
               </ul>
             </nav>
           )}
+
+          <CartControl />
 
           <Link
             className="store-language-switch"

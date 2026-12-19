@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { Container } from "@/components/ui/container";
 import { FragranceWaitlistForm } from "@/components/storefront/fragrance-waitlist-form";
+import { formatPiasters } from "@/modules/cart/formatting";
+import { useCart } from "@/components/storefront/cart-provider";
 import type { ProductPageData } from "@/modules/catalog/storefront";
 import type {
   FashionProductDetails,
@@ -27,13 +29,11 @@ function localized(
   return value?.trim() || null;
 }
 
-function formatPrice(pricePiasters: number, locale: StorefrontLocale) {
-  return new Intl.NumberFormat(locale === "ar" ? "ar-EG" : "en-EG", {
-    style: "currency",
-    currency: "EGP",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }).format(pricePiasters / 100);
+function piastersAsDecimal(pricePiasters: number) {
+  const amount = BigInt(pricePiasters);
+  return `${amount / BigInt(100)}.${(amount % BigInt(100))
+    .toString()
+    .padStart(2, "0")}`;
 }
 
 function formatVolume(volumeMl: number, locale: StorefrontLocale) {
@@ -354,6 +354,11 @@ function ProductFacts({
 
 export function ProductDetail({ data, locale }: ProductDetailProps) {
   const translate = useTranslations("Storefront");
+  const cart = useCart();
+  const [adding, setAdding] = useState(false);
+  const [addError, setAddError] = useState<
+    "not_available" | "configuration" | "unavailable" | null
+  >(null);
   const [selectedVariantId, setSelectedVariantId] = useState(
     data.variants[0]?.id ?? "",
   );
@@ -361,13 +366,19 @@ export function ProductDetail({ data, locale }: ProductDetailProps) {
     (variant) => variant.id === selectedVariantId,
   );
   const variants = data.variants;
+  const canAddSelectedVariant = Boolean(
+    cart.hydrated &&
+      data.product.canPurchase &&
+      !data.product.fragranceLocked &&
+      selectedVariant?.inStock,
+  );
   const offers = variants.flatMap((variant) =>
     variant.pricePiasters === null
       ? []
       : [
           {
             "@type": "Offer",
-            price: (variant.pricePiasters / 100).toFixed(2),
+            price: piastersAsDecimal(variant.pricePiasters),
             priceCurrency: "EGP",
           },
         ],
@@ -467,9 +478,59 @@ export function ProductDetail({ data, locale }: ProductDetailProps) {
             selectedVariant?.pricePiasters !== null &&
             selectedVariant?.pricePiasters !== undefined && (
               <p className="product-detail__price">
-                {formatPrice(selectedVariant.pricePiasters, locale)}
+                {formatPiasters(selectedVariant.pricePiasters, locale)}
               </p>
             )}
+
+          {canAddSelectedVariant && selectedVariant && (
+            <button
+              className="ui-button ui-button--primary product-detail__add"
+              disabled={adding}
+              onClick={async () => {
+                setAdding(true);
+                setAddError(null);
+                const result = await cart.addLine(selectedVariant.id);
+                if (!result.ok) {
+                  setAddError(
+                    result.reason === "not_available"
+                      ? "not_available"
+                      : result.reason,
+                  );
+                }
+                setAdding(false);
+              }}
+              type="button"
+            >
+              {adding
+                ? translate("addingToCart")
+                : translate("addToCart")}
+            </button>
+          )}
+          {selectedVariant?.inStock === false &&
+            data.product.canPurchase &&
+            !data.product.fragranceLocked && (
+              <p className="product-detail__availability" role="status">
+                {translate("productOutOfStock")}
+              </p>
+            )}
+          {selectedVariant?.inStock === null && cart.hydrated && (
+            <p className="product-detail__availability" role="status">
+              {translate("cartServiceUnavailable")}
+            </p>
+          )}
+          {addError && (
+            <p
+              aria-live="polite"
+              className="product-detail__availability"
+              role="status"
+            >
+              {addError === "configuration"
+                ? translate("addToCartConfigurationError")
+                : addError === "not_available"
+                  ? translate("addToCartUnavailable")
+                  : translate("cartQuoteError")}
+            </p>
+          )}
 
           <ProductFacts
             details={data.product.details}
