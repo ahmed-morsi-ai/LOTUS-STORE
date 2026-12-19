@@ -8,7 +8,12 @@ export function AdminNavigationLink({
   href,
   children,
 }: Readonly<{
-  href: "/admin" | "/admin/media" | "/admin/categories" | "/admin/collections";
+  href:
+    | "/admin"
+    | "/admin/media"
+    | "/admin/categories"
+    | "/admin/collections"
+    | "/admin/products";
   children: ReactNode;
 }>) {
   const pathname = usePathname();

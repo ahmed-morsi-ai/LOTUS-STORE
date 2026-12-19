@@ -7,7 +7,8 @@ import type { AdminLocale, AdminRole } from "@/lib/auth/admin";
 type AdminRoute =
   | "/admin/media"
   | "/admin/categories"
-  | "/admin/collections";
+  | "/admin/collections"
+  | "/admin/products";
 
 type AdminNavigationItem = Readonly<{
   label: string;
@@ -29,7 +30,7 @@ const upcomingItems: readonly AdminNavigationItem[] = [
   { label: "mediaLibrary", href: "/admin/media", phase: null, roles: catalogRoles },
   { label: "categories", href: "/admin/categories", phase: null, roles: catalogRoles },
   { label: "collections", href: "/admin/collections", phase: null, roles: catalogRoles },
-  { label: "products", href: null, phase: "8C", roles: catalogRoles },
+  { label: "products", href: "/admin/products", phase: null, roles: catalogRoles },
   { label: "orders", href: null, phase: "8E", roles: orderRoles },
   { label: "homepageBuilder", href: null, phase: "8D", roles: catalogRoles },
   { label: "pages", href: null, phase: "8D", roles: catalogRoles },
