@@ -1,11 +1,18 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { AdminNavigationLink } from "@/components/admin/admin-navigation-link";
 import type { AdminLocale, AdminRole } from "@/lib/auth/admin";
+
+type AdminRoute =
+  | "/admin/media"
+  | "/admin/categories"
+  | "/admin/collections";
 
 type AdminNavigationItem = Readonly<{
   label: string;
-  phase: "8B" | "8C" | "8D" | "8E";
+  href: AdminRoute | null;
+  phase: "8B" | "8C" | "8D" | "8E" | null;
   roles: readonly AdminRole[];
 }>;
 
@@ -19,22 +26,22 @@ const waitlistRoles: readonly AdminRole[] = ["owner", "support"];
 const ownerRole: readonly AdminRole[] = ["owner"];
 
 const upcomingItems: readonly AdminNavigationItem[] = [
-  { label: "mediaLibrary", phase: "8B", roles: catalogRoles },
-  { label: "categories", phase: "8B", roles: catalogRoles },
-  { label: "collections", phase: "8B", roles: catalogRoles },
-  { label: "products", phase: "8B", roles: catalogRoles },
-  { label: "orders", phase: "8C", roles: orderRoles },
-  { label: "homepageBuilder", phase: "8D", roles: catalogRoles },
-  { label: "pages", phase: "8D", roles: catalogRoles },
-  { label: "faqTrustPillars", phase: "8D", roles: catalogRoles },
-  { label: "navigation", phase: "8D", roles: catalogRoles },
-  { label: "settings", phase: "8D", roles: ownerRole },
-  { label: "shipping", phase: "8D", roles: ownerRole },
-  { label: "discounts", phase: "8D", roles: catalogRoles },
-  { label: "expenses", phase: "8E", roles: ownerRole },
-  { label: "waitlist", phase: "8E", roles: waitlistRoles },
-  { label: "auditLogs", phase: "8E", roles: ownerRole },
-  { label: "teamRoles", phase: "8E", roles: ownerRole },
+  { label: "mediaLibrary", href: "/admin/media", phase: null, roles: catalogRoles },
+  { label: "categories", href: "/admin/categories", phase: null, roles: catalogRoles },
+  { label: "collections", href: "/admin/collections", phase: null, roles: catalogRoles },
+  { label: "products", href: null, phase: "8C", roles: catalogRoles },
+  { label: "orders", href: null, phase: "8E", roles: orderRoles },
+  { label: "homepageBuilder", href: null, phase: "8D", roles: catalogRoles },
+  { label: "pages", href: null, phase: "8D", roles: catalogRoles },
+  { label: "faqTrustPillars", href: null, phase: "8D", roles: catalogRoles },
+  { label: "navigation", href: null, phase: "8D", roles: catalogRoles },
+  { label: "settings", href: null, phase: "8D", roles: ownerRole },
+  { label: "shipping", href: null, phase: "8E", roles: ownerRole },
+  { label: "discounts", href: null, phase: "8E", roles: catalogRoles },
+  { label: "expenses", href: null, phase: "8E", roles: ownerRole },
+  { label: "waitlist", href: null, phase: "8E", roles: waitlistRoles },
+  { label: "auditLogs", href: null, phase: "8E", roles: ownerRole },
+  { label: "teamRoles", href: null, phase: "8E", roles: ownerRole },
 ];
 
 function NavigationItems({
@@ -47,27 +54,29 @@ function NavigationItems({
   return (
     <ul className="admin-navigation__list">
       <li>
-        <Link
-          className="admin-navigation__link"
-          href="/admin"
-          aria-current="page"
-        >
+        <AdminNavigationLink href="/admin">
           {translate("overview")}
-        </Link>
+        </AdminNavigationLink>
       </li>
       {upcomingItems
         .filter((item) => item.roles.includes(role))
         .map((item) => (
           <li key={item.label}>
-            <span
-              className="admin-navigation__disabled"
-              aria-disabled="true"
-            >
-              <span>{translate(item.label)}</span>
-              <span className="admin-navigation__phase">
-                {item.phase}
+            {item.href !== null ? (
+              <AdminNavigationLink href={item.href}>
+                {translate(item.label)}
+              </AdminNavigationLink>
+            ) : (
+              <span
+                className="admin-navigation__disabled"
+                aria-disabled="true"
+              >
+                <span>{translate(item.label)}</span>
+                <span className="admin-navigation__phase">
+                  {item.phase}
+                </span>
               </span>
-            </span>
+            )}
           </li>
         ))}
     </ul>

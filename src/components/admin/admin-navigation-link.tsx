@@ -1,0 +1,26 @@
+"use client";
+
+import type { ReactNode } from "react";
+import { usePathname } from "next/navigation";
+import { Link } from "@/i18n/navigation";
+
+export function AdminNavigationLink({
+  href,
+  children,
+}: Readonly<{
+  href: "/admin" | "/admin/media" | "/admin/categories" | "/admin/collections";
+  children: ReactNode;
+}>) {
+  const pathname = usePathname();
+  const active = pathname.endsWith(href);
+
+  return (
+    <Link
+      className="admin-navigation__link"
+      href={href}
+      aria-current={active ? "page" : undefined}
+    >
+      {children}
+    </Link>
+  );
+}
