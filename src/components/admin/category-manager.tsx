@@ -37,6 +37,7 @@ function CategoryEditor({
   );
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const formId = category ? `category-form-${category.id}` : "category-form-new";
 
   function chooseAsset(asset: MediaAsset | null) {
     setSelectedAsset(asset);
@@ -95,7 +96,7 @@ function CategoryEditor({
           ? `${locale === "ar" ? category.name_ar : category.name_en} · ${category.slug}`
           : translate("createTitle")}
       </summary>
-      <form className="admin-entity-form" action={save}>
+      <form id={formId} className="admin-entity-form" action={save}>
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="id" value={category?.id ?? ""} />
         <input
@@ -132,24 +133,26 @@ function CategoryEditor({
             maxLength={160}
           />
         </label>
-        <label>
-          {translate("descriptionAr")}
-          <textarea
-            name="description_ar"
-            defaultValue={category?.description_ar ?? ""}
-            maxLength={5000}
-            rows={3}
-          />
-        </label>
-        <label>
-          {translate("descriptionEn")}
-          <textarea
-            name="description_en"
-            defaultValue={category?.description_en ?? ""}
-            maxLength={5000}
-            rows={3}
-          />
-        </label>
+        <div className="admin-entity-description-row">
+          <label>
+            {translate("descriptionAr")}
+            <textarea
+              name="description_ar"
+              defaultValue={category?.description_ar ?? ""}
+              maxLength={5000}
+              rows={3}
+            />
+          </label>
+          <label>
+            {translate("descriptionEn")}
+            <textarea
+              name="description_en"
+              defaultValue={category?.description_en ?? ""}
+              maxLength={5000}
+              rows={3}
+            />
+          </label>
+        </div>
         <label>
           {translate("parent")}
           <select
@@ -183,38 +186,6 @@ function CategoryEditor({
             step={1}
           />
         </label>
-        <div className="admin-form-actions">
-          <button type="submit" className="admin-button" disabled={busy}>
-            {translate(category ? "save" : "create")}
-          </button>
-          {category && (
-            <>
-              <button
-                type="button"
-                className="admin-button admin-button--secondary"
-                disabled={busy}
-                onClick={() => void toggleStatus()}
-              >
-                {translate(
-                  category.status === "published" ? "deactivate" : "activate",
-                )}
-              </button>
-              <button
-                type="button"
-                className="admin-button admin-button--danger"
-                disabled={busy}
-                onClick={() => void remove()}
-              >
-                {translate("delete")}
-              </button>
-            </>
-          )}
-        </div>
-        {message && (
-          <p className="admin-form-message" role="status" aria-live="polite">
-            {message}
-          </p>
-        )}
       </form>
       <div className="admin-field admin-entity-media">
         <span>{translate("image")}</span>
@@ -225,6 +196,43 @@ function CategoryEditor({
           onChange={chooseAsset}
         />
       </div>
+      <div className="admin-form-actions">
+        <button
+          type="submit"
+          form={formId}
+          className="admin-button"
+          disabled={busy}
+        >
+          {translate(category ? "save" : "create")}
+        </button>
+        {category && (
+          <>
+            <button
+              type="button"
+              className="admin-button admin-button--secondary"
+              disabled={busy}
+              onClick={() => void toggleStatus()}
+            >
+              {translate(
+                category.status === "published" ? "deactivate" : "activate",
+              )}
+            </button>
+            <button
+              type="button"
+              className="admin-button admin-button--danger"
+              disabled={busy}
+              onClick={() => void remove()}
+            >
+              {translate("delete")}
+            </button>
+          </>
+        )}
+      </div>
+      {message && (
+        <p className="admin-form-message" role="status" aria-live="polite">
+          {message}
+        </p>
+      )}
     </details>
   );
 }

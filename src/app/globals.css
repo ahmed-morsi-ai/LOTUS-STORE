@@ -721,6 +721,7 @@ a {
 }
 
 .admin-entity-form > label,
+.admin-entity-description-row > label,
 .media-upload-form > label,
 .media-toolbar label,
 .media-inline-upload label,
@@ -773,7 +774,19 @@ a {
   align-content: start;
 }
 
+.admin-entity-description-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.admin-entity-editor > .admin-form-actions {
+  grid-column: 1 / -1;
+}
+
 .admin-entity-media {
+  grid-column: 1 / -1;
   border-block-start: 1px solid var(--admin-border);
   padding-block-start: var(--space-4);
 }
@@ -950,6 +963,12 @@ a {
   gap: var(--space-3);
 }
 
+.media-picker > .admin-button {
+  justify-self: start;
+  width: auto;
+  max-width: 100%;
+}
+
 .media-picker__selected {
   display: flex;
   flex-wrap: wrap;
@@ -1067,6 +1086,12 @@ a {
   }
 
   .media-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .admin-entity-description-row {
     grid-template-columns: minmax(0, 1fr);
   }
 }

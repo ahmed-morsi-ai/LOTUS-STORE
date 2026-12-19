@@ -35,6 +35,9 @@ function CollectionEditor({
   );
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const formId = collection
+    ? `collection-form-${collection.id}`
+    : "collection-form-new";
 
   function chooseAsset(asset: MediaAsset | null) {
     setSelectedAsset(asset);
@@ -93,7 +96,7 @@ function CollectionEditor({
           ? `${locale === "ar" ? collection.name_ar : collection.name_en} · ${collection.slug}`
           : translate("createTitle")}
       </summary>
-      <form className="admin-entity-form" action={save}>
+      <form id={formId} className="admin-entity-form" action={save}>
         <input type="hidden" name="locale" value={locale} />
         <input type="hidden" name="id" value={collection?.id ?? ""} />
         <input
@@ -130,24 +133,26 @@ function CollectionEditor({
             maxLength={240}
           />
         </label>
-        <label>
-          {translate("descriptionAr")}
-          <textarea
-            name="description_ar"
-            defaultValue={collection?.description_ar ?? ""}
-            maxLength={5000}
-            rows={3}
-          />
-        </label>
-        <label>
-          {translate("descriptionEn")}
-          <textarea
-            name="description_en"
-            defaultValue={collection?.description_en ?? ""}
-            maxLength={5000}
-            rows={3}
-          />
-        </label>
+        <div className="admin-entity-description-row">
+          <label>
+            {translate("descriptionAr")}
+            <textarea
+              name="description_ar"
+              defaultValue={collection?.description_ar ?? ""}
+              maxLength={5000}
+              rows={3}
+            />
+          </label>
+          <label>
+            {translate("descriptionEn")}
+            <textarea
+              name="description_en"
+              defaultValue={collection?.description_en ?? ""}
+              maxLength={5000}
+              rows={3}
+            />
+          </label>
+        </div>
         <label>
           {translate("status")}
           <select name="status" defaultValue={collection?.status ?? "draft"}>
@@ -166,40 +171,6 @@ function CollectionEditor({
           />
         </label>
         <p className="admin-form-hint">{translate("assignmentPending")}</p>
-        <div className="admin-form-actions">
-          <button type="submit" className="admin-button" disabled={busy}>
-            {translate(collection ? "save" : "create")}
-          </button>
-          {collection && (
-            <>
-              <button
-                type="button"
-                className="admin-button admin-button--secondary"
-                disabled={busy}
-                onClick={() => void toggleStatus()}
-              >
-                {translate(
-                  collection.status === "published"
-                    ? "deactivate"
-                    : "activate",
-                )}
-              </button>
-              <button
-                type="button"
-                className="admin-button admin-button--danger"
-                disabled={busy}
-                onClick={() => void remove()}
-              >
-                {translate("delete")}
-              </button>
-            </>
-          )}
-        </div>
-        {message && (
-          <p className="admin-form-message" role="status" aria-live="polite">
-            {message}
-          </p>
-        )}
       </form>
       <div className="admin-field admin-entity-media">
         <span>{translate("image")}</span>
@@ -210,6 +181,45 @@ function CollectionEditor({
           onChange={chooseAsset}
         />
       </div>
+      <div className="admin-form-actions">
+        <button
+          type="submit"
+          form={formId}
+          className="admin-button"
+          disabled={busy}
+        >
+          {translate(collection ? "save" : "create")}
+        </button>
+        {collection && (
+          <>
+            <button
+              type="button"
+              className="admin-button admin-button--secondary"
+              disabled={busy}
+              onClick={() => void toggleStatus()}
+            >
+              {translate(
+                collection.status === "published"
+                  ? "deactivate"
+                  : "activate",
+              )}
+            </button>
+            <button
+              type="button"
+              className="admin-button admin-button--danger"
+              disabled={busy}
+              onClick={() => void remove()}
+            >
+              {translate("delete")}
+            </button>
+          </>
+        )}
+      </div>
+      {message && (
+        <p className="admin-form-message" role="status" aria-live="polite">
+          {message}
+        </p>
+      )}
     </details>
   );
 }

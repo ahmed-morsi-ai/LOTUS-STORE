@@ -45,6 +45,7 @@ export function MediaLibraryManager({
   const [page, setPage] = useState(0);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [isFilteredView, setIsFilteredView] = useState(false);
 
   async function refresh(nextPage = 0, nextQuery = query, nextMime = mimeType) {
     setBusy(true);
@@ -63,6 +64,9 @@ export function MediaLibraryManager({
     setAssets(result.assets);
     setHasMore(result.hasMore);
     setPage(nextPage);
+    setIsFilteredView(
+      Boolean(nextQuery.trim() || nextMime || nextPage > 0),
+    );
   }
 
   async function upload(formData: FormData) {
@@ -193,9 +197,11 @@ export function MediaLibraryManager({
         </p>
       )}
 
-      {assets.length === 0 ? (
-        <p className="admin-empty-state">{translate("empty")}</p>
-      ) : (
+      {assets.length === 0 && !busy ? (
+        <p className="admin-empty-state">
+          {translate(isFilteredView ? "emptyFiltered" : "empty")}
+        </p>
+      ) : assets.length > 0 ? (
         <ul className="media-library-grid">
           {assets.map((asset) => (
             <li className="media-library-card" key={asset.id}>
@@ -280,7 +286,7 @@ export function MediaLibraryManager({
             </li>
           ))}
         </ul>
-      )}
+      ) : null}
 
       <div className="media-pagination">
         <button

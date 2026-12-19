@@ -43,6 +43,7 @@ export function MediaAssetPicker({
   const [hasMore, setHasMore] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [isFilteredView, setIsFilteredView] = useState(false);
 
   async function loadAssets(nextPage: number, nextQuery = query, nextMime = mimeType) {
     setBusy(true);
@@ -61,6 +62,9 @@ export function MediaAssetPicker({
     setAssets(result.assets);
     setHasMore(result.hasMore);
     setPage(nextPage);
+    setIsFilteredView(
+      Boolean(nextQuery.trim() || nextMime || nextPage > 0),
+    );
   }
 
   function openPicker() {
@@ -178,7 +182,9 @@ export function MediaAssetPicker({
             </p>
           )}
           {assets.length === 0 && !busy ? (
-            <p className="admin-empty-state">{translate("empty")}</p>
+            <p className="admin-empty-state">
+              {translate(isFilteredView ? "emptyFiltered" : "empty")}
+            </p>
           ) : (
             <ul className="media-picker__grid">
               {assets.map((asset) => (
