@@ -1,6 +1,7 @@
 import "server-only";
 
 import { forbidden, redirect } from "next/navigation";
+import { cache } from "react";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { isPublicSupabaseConfigured } from "@/lib/supabase/env";
@@ -30,6 +31,59 @@ export type AdminAccess =
       supabase: AdminSupabaseClient;
     }>;
 
+type VerifiedAdminIdentity =
+  | Readonly<{ status: "not_configured" }>
+  | Readonly<{
+      status: "unauthenticated";
+      supabase: AdminSupabaseClient;
+    }>
+  | Readonly<{
+      status: "verified";
+      supabase: AdminSupabaseClient;
+      userId: string;
+      role: AdminRole | null;
+    }>;
+
+const getVerifiedAdminIdentity = cache(
+  async (): Promise<VerifiedAdminIdentity> => {
+    if (!isPublicSupabaseConfigured()) {
+      return { status: "not_configured" };
+    }
+
+    const supabase = await createClient();
+    const { data: authData, error: authError } =
+      await supabase.auth.getUser();
+
+    if (authError?.name !== "AuthSessionMissingError" && authError) {
+      console.error("Admin identity verification failed", authError);
+      throw new Error("Unable to verify admin identity");
+    }
+
+    if (!authData.user) {
+      return { status: "unauthenticated", supabase };
+    }
+
+    const { data: roleRow, error: roleError } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", authData.user.id)
+      .maybeSingle();
+
+    if (roleError) {
+      console.error("Admin role verification failed", roleError);
+      throw new Error("Unable to verify admin role");
+    }
+
+    const parsedRole = adminRoleSchema.safeParse(roleRow?.role);
+    return {
+      status: "verified",
+      supabase,
+      userId: authData.user.id,
+      role: parsedRole.success ? parsedRole.data : null,
+    };
+  },
+);
+
 export async function requireAdminRole(
   allowedRoles: readonly AdminRole[],
   localeValue: unknown,
@@ -39,20 +93,12 @@ export async function requireAdminRole(
     redirect("/ar");
   }
 
-  if (!isPublicSupabaseConfigured()) {
+  const identity = await getVerifiedAdminIdentity();
+  if (identity.status === "not_configured") {
     return { status: "not_configured", locale };
   }
 
-  const supabase = await createClient();
-  const { data: authData, error: authError } =
-    await supabase.auth.getUser();
-
-  if (authError?.name !== "AuthSessionMissingError" && authError) {
-    console.error("Admin identity verification failed", authError);
-    throw new Error("Unable to verify admin identity");
-  }
-
-  if (!authData.user) {
+  if (identity.status === "unauthenticated") {
     const nextPath = safeNextPath(
       `/${locale}/admin`,
       `/${locale}/admin`,
@@ -62,27 +108,15 @@ export async function requireAdminRole(
     );
   }
 
-  const { data: roleRow, error: roleError } = await supabase
-    .from("user_roles")
-    .select("role")
-    .eq("user_id", authData.user.id)
-    .maybeSingle();
-
-  if (roleError) {
-    console.error("Admin role verification failed", roleError);
-    throw new Error("Unable to verify admin role");
-  }
-
-  const role = adminRoleSchema.safeParse(roleRow?.role);
-  if (!role.success || !allowedRoles.includes(role.data)) {
+  if (!identity.role || !allowedRoles.includes(identity.role)) {
     forbidden();
   }
 
   return {
     status: "authorized",
     locale,
-    role: role.data,
-    userId: authData.user.id,
-    supabase,
+    role: identity.role,
+    userId: identity.userId,
+    supabase: identity.supabase,
   };
 }
