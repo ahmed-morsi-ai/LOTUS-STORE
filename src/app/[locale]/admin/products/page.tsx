@@ -83,7 +83,7 @@ export default async function AdminProductsPage({
 
   return (
     <section className="admin-resource-page">
-      <header className="admin-page-heading">
+      <header className="admin-page-heading admin-product-page-heading">
         <div>
           <h1>{translate("title")}</h1>
           <p>{translate("description")}</p>
