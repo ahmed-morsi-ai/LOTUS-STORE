@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { AdminConfigurationNotice } from "@/components/admin/admin-configuration-notice";
 import { SettingsCmsManager } from "@/components/admin/cms-admin-workspaces";
@@ -12,7 +13,10 @@ export default async function AdminSettingsPage({ params }: Readonly<{ params: P
   if (!locale) notFound();
   const access = await requireAdminRole(["owner"], locale);
   if (access.status === "not_configured") return <AdminConfigurationNotice locale={access.locale}/>;
-  const result = await loadCmsSettings(access.supabase);
-  if (result.status === "error") return <p className="admin-form-message admin-form-message--error" role="alert">Unable to load site settings.</p>;
+  const [result, t] = await Promise.all([
+    loadCmsSettings(access.supabase),
+    getTranslations({ locale: access.locale, namespace: "Admin.CMS" }),
+  ]);
+  if (result.status === "error") return <p className="admin-form-message admin-form-message--error" role="alert">{t("loadFailed")}</p>;
   return <SettingsCmsManager locale={access.locale} initialSettings={result.settings as never} envLocked={process.env.HARD_LOCK_FRAGRANCE_SALES === "true"}/>;
 }

@@ -29,7 +29,10 @@ export function AdminNavigationLink({
   children: ReactNode;
 }>) {
   const pathname = usePathname();
-  const active = pathname.endsWith(href);
+  const routePath = pathname.replace(/^\/(?:ar|en)(?=\/|$)/, "") || "/";
+  const active = href === "/admin"
+    ? routePath === href
+    : routePath === href || routePath.startsWith(`${href}/`);
 
   return (
     <Link

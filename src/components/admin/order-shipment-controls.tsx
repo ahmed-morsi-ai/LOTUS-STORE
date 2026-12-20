@@ -69,7 +69,7 @@ export function OrderShipmentControls({ locale, orderId, deliveryId, trackingNum
           <input type="hidden" name="order_id" value={orderId}/>
           <label>{t("packageType")}<select name="package_type" defaultValue="SMALL"><option value="SMALL">{t("packageSmall")}</option><option value="MEDIUM">{t("packageMedium")}</option><option value="LARGE">{t("packageLarge")}</option><option value="Light Bulky">{t("packageLightBulky")}</option><option value="Heavy Bulky">{t("packageHeavyBulky")}</option></select></label>
           <label className="admin-checkbox"><input type="checkbox" name="allow_to_open_package" value="true"/>{t("allowToOpenPackage")}</label>
-          <label>{t("deliveryImages")}<textarea name="delivery_images" dir="ltr" spellCheck={false} placeholder="https://..."/></label>
+          <label>{t("deliveryImages")}<textarea name="delivery_images" dir="ltr" spellCheck={false} placeholder={t("deliveryImagesPlaceholder")}/></label>
           <button className="admin-button" type="submit">{t("sendToBosta")}</button>
         </form>
       )}

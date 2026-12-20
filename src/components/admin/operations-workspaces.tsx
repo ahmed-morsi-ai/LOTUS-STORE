@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { AdminLocale } from "@/lib/auth/admin";
+import { formatPiasters } from "@/modules/cart/formatting";
 import { formatPiastersAsEgp } from "@/modules/admin/money";
 import {
   assignAdminRoleAction,
@@ -115,13 +116,13 @@ export function ExpensesWorkspace({ locale, items, totalPiasters, page, hasMore 
   }
   return <section className="admin-resource-page"><header className="admin-page-heading"><h1>{t("expensesTitle")}</h1><p>{t("expensesDescription")}</p></header>
     <Feedback message={feedback.message}/>
-    <div className="admin-summary-card"><span>{t("totalExpenses")}</span><strong>{formatPiastersAsEgp(totalPiasters)} EGP</strong></div>
+    <dl className="admin-financial-grid"><div><dt>{t("totalExpenses")}</dt><dd>{formatPiasters(totalPiasters, locale)}</dd></div></dl>
     {items.length === 0 ? <p className="admin-empty-state">{t("expensesEmpty")}</p> : items.map((item) => <article className="admin-form-card" key={item.id}>
       <form action={save}><input type="hidden" name="locale" value={locale}/><div className="admin-form-grid">{fields(item)}</div><button className="admin-button" type="submit">{t("save")}</button></form>
       <form action={remove} onSubmit={confirmDelete}><input type="hidden" name="locale" value={locale}/><input type="hidden" name="id" value={item.id}/><button className="admin-button admin-button--danger" type="submit">{t("delete")}</button></form>
     </article>)}
     <form className="admin-form-card" action={save}><input type="hidden" name="locale" value={locale}/><div className="admin-form-grid">{fields()}</div><button className="admin-button" type="submit">{t("addExpense")}</button></form>
-    <nav className="admin-pagination" aria-label={t("expensePagination")}><Link aria-disabled={page <= 0} href={`/admin/expenses?page=${Math.max(0, page - 1)}`}>{t("previous")}</Link>{hasMore && <Link href={`/admin/expenses?page=${page + 1}`}>{t("next")}</Link>}</nav>
+    {(page > 0 || hasMore) && <nav className="admin-pagination" aria-label={t("expensePagination")}>{page > 0 && <Link className="admin-button admin-button--secondary" href={`/admin/expenses?page=${page - 1}`}>{t("previous")}</Link>}{hasMore && <Link className="admin-button admin-button--secondary" href={`/admin/expenses?page=${page + 1}`}>{t("next")}</Link>}</nav>}
   </section>;
 }
 
@@ -129,21 +130,21 @@ export function WaitlistWorkspace({ locale, items, query, filterLocale, page, ha
   const t = useTranslations("Admin.Operations");
   return <section className="admin-resource-page"><header className="admin-page-heading"><h1>{t("waitlistTitle")}</h1><p>{t("waitlistDescription")}</p></header>
     <p className="admin-form-message" role="status">{t("waitlistSchemaReadOnly")}</p>
-    <form className="admin-toolbar" method="get"><label>{t("searchEmail")}<input type="search" name="q" defaultValue={query} maxLength={120}/></label><label>{t("filterLocale")}<select name="locale_filter" defaultValue={filterLocale}><option value="">{t("allLocales")}</option><option value="ar">العربية</option><option value="en">English</option></select></label><button className="admin-button" type="submit">{t("filter")}</button></form>
-    <p>{t("subscriberCount", { count })}</p>
+    <form className="admin-toolbar" method="get"><label>{t("searchEmail")}<input type="search" name="q" defaultValue={query} maxLength={120}/></label><label>{t("filterLocale")}<select name="locale_filter" defaultValue={filterLocale}><option value="">{t("allLocales")}</option><option value="ar">{t("localeArabic")}</option><option value="en">{t("localeEnglish")}</option></select></label><button className="admin-button" type="submit">{t("filter")}</button></form>
+    {count > 0 && <p className="admin-form-hint">{t("subscriberCount", { count })}</p>}
     {items.length === 0 ? <p className="admin-empty-state">{query || filterLocale ? t("waitlistFilteredEmpty") : t("waitlistEmpty")}</p> :
       <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>{t("email")}</th><th>{t("locale")}</th><th>{t("consentedAt")}</th><th>{t("createdAt")}</th></tr></thead><tbody>{items.map((item) => <tr key={item.id}><td dir="ltr">{item.email}</td><td>{item.locale}</td><td>{item.consented_at}</td><td>{item.created_at}</td></tr>)}</tbody></table></div>}
-    <a className="admin-button" href={`/api/admin/waitlist.csv?locale=${locale}`}>{t("downloadCsv")}</a>
-    <nav className="admin-pagination" aria-label={t("pagination")}><Link aria-disabled={page <= 0} href={`/admin/waitlist?q=${encodeURIComponent(query)}&locale_filter=${filterLocale}&page=${Math.max(0, page - 1)}`}>{t("previous")}</Link>{hasMore && <Link href={`/admin/waitlist?q=${encodeURIComponent(query)}&locale_filter=${filterLocale}&page=${page + 1}`}>{t("next")}</Link>}</nav>
+    <a className="admin-button admin-button--compact" href={`/api/admin/waitlist.csv?locale=${locale}`}>{t("downloadCsv")}</a>
+    {(page > 0 || hasMore) && <nav className="admin-pagination" aria-label={t("pagination")}>{page > 0 && <Link className="admin-button admin-button--secondary" href={`/admin/waitlist?q=${encodeURIComponent(query)}&locale_filter=${filterLocale}&page=${page - 1}`}>{t("previous")}</Link>}{hasMore && <Link className="admin-button admin-button--secondary" href={`/admin/waitlist?q=${encodeURIComponent(query)}&locale_filter=${filterLocale}&page=${page + 1}`}>{t("next")}</Link>}</nav>}
   </section>;
 }
 
-export function AuditWorkspace({ locale, items, action, targetType, page, hasMore }: Readonly<{ locale: AdminLocale; items: Audit[]; action: string; targetType: string; page: number; hasMore: boolean }>) {
+export function AuditWorkspace({ items, action, targetType, page, hasMore }: Readonly<{ items: Audit[]; action: string; targetType: string; page: number; hasMore: boolean }>) {
   const t = useTranslations("Admin.Operations");
   return <section className="admin-resource-page"><header className="admin-page-heading"><h1>{t("auditTitle")}</h1><p>{t("auditDescription")}</p></header>
     <form className="admin-toolbar" method="get"><label>{t("action")}<input name="action" defaultValue={action} maxLength={120}/></label><label>{t("targetType")}<input name="target_type" defaultValue={targetType} maxLength={120}/></label><button className="admin-button" type="submit">{t("filter")}</button></form>
     {items.length === 0 ? <p className="admin-empty-state">{action || targetType ? t("auditFilteredEmpty") : t("auditEmpty")}</p> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>{t("createdAt")}</th><th>{t("action")}</th><th>{t("targetType")}</th></tr></thead><tbody>{items.map((item) => <tr key={item.id}><td>{item.created_at}</td><td>{item.action}</td><td>{item.target_type}</td></tr>)}</tbody></table></div>}
-    <nav className="admin-pagination" aria-label={t("pagination")}><Link aria-disabled={page <= 0} href={`/${locale}/admin/audit?action=${encodeURIComponent(action)}&target_type=${encodeURIComponent(targetType)}&page=${Math.max(0, page - 1)}`}>{t("previous")}</Link>{hasMore && <Link href={`/${locale}/admin/audit?action=${encodeURIComponent(action)}&target_type=${encodeURIComponent(targetType)}&page=${page + 1}`}>{t("next")}</Link>}</nav>
+    {(page > 0 || hasMore) && <nav className="admin-pagination" aria-label={t("pagination")}>{page > 0 && <Link className="admin-button admin-button--secondary" href={`/admin/audit?action=${encodeURIComponent(action)}&target_type=${encodeURIComponent(targetType)}&page=${page - 1}`}>{t("previous")}</Link>}{hasMore && <Link className="admin-button admin-button--secondary" href={`/admin/audit?action=${encodeURIComponent(action)}&target_type=${encodeURIComponent(targetType)}&page=${page + 1}`}>{t("next")}</Link>}</nav>}
   </section>;
 }
 
@@ -158,7 +159,7 @@ export function TeamRolesWorkspace({ locale, userId, items, ownerCount }: Readon
   return <section className="admin-resource-page"><header className="admin-page-heading"><h1>{t("rolesTitle")}</h1><p>{t("rolesDescription")}</p></header>
     <Feedback message={feedback.message}/><p className="admin-summary-card">{t("ownerCount", { count: ownerCount })}</p>
     {items.length === 0 ? <p className="admin-empty-state">{t("rolesEmpty")}</p> : items.map((item) => <article className="admin-form-card admin-role-row" key={item.user_id}>
-      <div><strong dir="ltr">{item.user_id}</strong><span>{t(`role_${item.role}`)}</span></div>
+      <div className="admin-role-row__identity"><span className="admin-role-row__badge">{t(`role_${item.role}`)}</span><bdi className="admin-role-row__user-id" dir="ltr">{item.user_id}</bdi></div>
       <form action={assign}><input type="hidden" name="locale" value={locale}/><input type="hidden" name="user_id" value={item.user_id}/><label>{t("role")}<select name="role" defaultValue={item.role}><option value="owner">{t("role_owner")}</option><option value="catalog_manager">{t("role_catalog_manager")}</option><option value="fulfillment_operator">{t("role_fulfillment_operator")}</option><option value="support">{t("role_support")}</option></select></label><button className="admin-button" type="submit" disabled={item.user_id === userId}>{t("assignRole")}</button></form>
       <form action={remove} onSubmit={confirmRemove}><input type="hidden" name="locale" value={locale}/><input type="hidden" name="user_id" value={item.user_id}/><button className="admin-button admin-button--danger" type="submit" disabled={item.user_id === userId || (item.role === "owner" && ownerCount <= 1)}>{t("removeRole")}</button></form>
     </article>)}
@@ -196,7 +197,7 @@ export function ShippingWorkspace({ locale, zones, mappings, bostaConfigured, de
       <form className="admin-form-card" action={save}><input type="hidden" name="locale" value={locale}/><div className="admin-form-grid">{zoneFields()}</div><button className="admin-button" type="submit">{t("addZone")}</button></form>
     </section>
     <section className="admin-form-card"><h2>{t("bostaConfiguration")}</h2><dl className="admin-summary-list"><div><dt>{t("apiKeyStatus")}</dt><dd>{t(bostaConfigured ? "configured" : "missing")}</dd></div><div><dt>{t("demoMode")}</dt><dd>{t(demoMode ? "enabled" : "disabled")}</dd></div><div><dt>{t("pickupStatus")}</dt><dd>{t(pickupConfigured ? "configured" : "missing")}</dd></div><div><dt>{t("webhookStatus")}</dt><dd>{t(webhookConfigured ? "configured" : "missing")}</dd></div></dl><p>{t("bostaSecretNotice")}</p></section>
-    <section className="admin-form-card"><h2>{t("areaMappings")}</h2><form action={sync} className="admin-toolbar"><input type="hidden" name="locale" value={locale}/><label>{t("mappingGovernorate")}<select name="governorate_code" required>{zones.map((zone) => <option value={zone.governorate_code} key={zone.id}>{zone.name_en} ({zone.governorate_code})</option>)}</select></label><button className="admin-button" type="submit">{t("syncBostaAreas")}</button></form>
+    <section className="admin-form-card"><h2>{t("areaMappings")}</h2><form action={sync} className="admin-toolbar"><input type="hidden" name="locale" value={locale}/><label>{t("mappingGovernorate")}<select name="governorate_code" required>    {zones.map((zone) => <option value={zone.governorate_code} key={zone.id}>{locale === "ar" ? zone.name_ar : zone.name_en} ({zone.governorate_code})</option>)}</select></label><button className="admin-button" type="submit">{t("syncBostaAreas")}</button></form>
       {mappings.length === 0 ? <p className="admin-empty-state">{t("mappingsEmpty")}</p> : <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>{t("governorateCode")}</th><th>{t("city")}</th><th>{t("zone")}</th><th>{t("district")}</th><th>{t("active")}</th></tr></thead><tbody>{mappings.map((mapping) => <tr key={mapping.id}><td>{mapping.governorate_code}</td><td>{mapping.city_name}</td><td>{mapping.zone_name}</td><td>{mapping.district_name ?? "—"}</td><td><form action={toggle}><input type="hidden" name="locale" value={locale}/><input type="hidden" name="id" value={mapping.id}/><select name="is_active" defaultValue={mapping.is_active ? "true" : "false"}><option value="true">{t("yes")}</option><option value="false">{t("no")}</option></select><button className="admin-button" type="submit">{t("save")}</button></form></td></tr>)}</tbody></table></div>}
     </section>
   </section>;

@@ -3,6 +3,7 @@
 import { z } from "zod";
 import { requireAdminRole } from "@/lib/auth/admin";
 import { safeCmsHrefSchema } from "@/lib/validation/urls";
+import { parsePiasters } from "@/modules/admin/money";
 import { revalidateAdminCms } from "@/modules/admin/revalidation";
 
 const localeSchema = z.enum(["ar", "en"]);
@@ -218,6 +219,42 @@ export async function saveNavigationAction(formData: FormData) {
   return { ok: true as const };
 }
 
+export async function saveNavigationMenuAction(formData: FormData) {
+  const accessData = await access(formString(formData, "locale"));
+  if (!accessData) return { ok: false as const, code: "unauthorized" as const };
+  const parsed = z.object({
+    id: z.string().uuid().optional(),
+    menuKey: z.enum(["primary", "footer"]),
+    status: statusSchema,
+  }).safeParse({
+    id: optionalText(formData, "id") ?? undefined,
+    menuKey: formString(formData, "menu_key"),
+    status: formString(formData, "status"),
+  });
+  if (!parsed.success) return { ok: false as const, code: "invalid" as const };
+  const values = { menu_key: parsed.data.menuKey, status: parsed.data.status };
+  const result = parsed.data.id
+    ? await accessData.supabase.from("navigation_menus")
+        .update(values)
+        .eq("id", parsed.data.id)
+        .select("id")
+        .maybeSingle()
+    : await accessData.supabase.from("navigation_menus")
+        .insert(values)
+        .select("id")
+        .single();
+  if (result.error) {
+    console.error("Admin navigation menu mutation failed", result.error);
+    return {
+      ok: false as const,
+      code: result.error.code === "23505" ? "duplicate" as const : "unavailable" as const,
+    };
+  }
+  if (!result.data) return { ok: false as const, code: "missing" as const };
+  revalidateAdminCms(accessData.locale, "navigation");
+  return { ok: true as const };
+}
+
 export async function saveHomepageBlockAction(formData: FormData) {
   const accessData = await access(formString(formData, "locale"));
   if (!accessData) return { ok: false as const, code: "unauthorized" as const };
@@ -282,14 +319,14 @@ export async function saveSiteSettingsAction(formData: FormData) {
   for (const key of ["brand_name_ar", "brand_name_en", "tagline_ar", "tagline_en", "contact_email", "contact_phone", "contact_address_ar", "contact_address_en", "whatsapp_number", "working_hours_ar", "working_hours_en"] as const) {
     values[key] = optionalText(formData, key);
   }
-  const codFee = Number(formString(formData, "cod_fee_piasters") || "0");
+  const codFee = parsePiasters(formString(formData, "cod_fee_piasters") || "0");
   const thresholdText = formString(formData, "free_shipping_threshold_piasters");
-  if (!Number.isSafeInteger(codFee) || codFee < 0) return { ok: false as const, code: "invalid" as const };
-  values.cod_fee_piasters = codFee;
-  values.free_shipping_threshold_piasters = thresholdText ? Number(thresholdText) : null;
-  if (values.free_shipping_threshold_piasters !== null && (!Number.isSafeInteger(values.free_shipping_threshold_piasters) || (values.free_shipping_threshold_piasters as number) < 0)) {
+  const freeShippingThreshold = thresholdText ? parsePiasters(thresholdText) : null;
+  if (codFee === null || (thresholdText && freeShippingThreshold === null)) {
     return { ok: false as const, code: "invalid" as const };
   }
+  values.cod_fee_piasters = codFee.toString();
+  values.free_shipping_threshold_piasters = freeShippingThreshold?.toString() ?? null;
   const result = await accessData.supabase.from("site_settings").update(values).eq("id", 1);
   if (result.error) return { ok: false as const, code: "unavailable" as const };
   revalidateAdminCms(accessData.locale, "settings");

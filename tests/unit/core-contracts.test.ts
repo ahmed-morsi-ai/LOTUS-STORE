@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { parseEgpToPiasters, formatPiastersAsEgp } from "../../src/modules/admin/money";
+import { parseEgpToPiasters, parsePiasters, formatPiastersAsEgp } from "../../src/modules/admin/money";
 import { publicHttpUrlSchema, safeCmsHrefSchema } from "../../src/lib/validation/urls";
 import { escapeCsvFormula, isBostaDemoMode, mapBostaState, validateBostaDelivery, verifyBostaWebhookAuthorization } from "../../src/modules/shipping/bosta/client";
 
@@ -8,6 +8,12 @@ afterEach(() => {
 });
 
 describe("integer piaster money", () => {
+  it("parses whole piaster values without losing bigint precision", () => {
+    expect(parsePiasters("9007199254740993")).toBe(BigInt("9007199254740993"));
+    expect(parsePiasters("-1")).toBeNull();
+    expect(parsePiasters("1.5")).toBeNull();
+    expect(parsePiasters("9223372036854775808")).toBeNull();
+  });
   it("parses decimal EGP exactly", () => {
     expect(parseEgpToPiasters("123.45")).toBe(BigInt("12345"));
     expect(formatPiastersAsEgp(BigInt("12345"))).toBe("123.45");

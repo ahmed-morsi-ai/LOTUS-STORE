@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { AdminConfigurationNotice } from "@/components/admin/admin-configuration-notice";
 import { NavigationCmsManager } from "@/components/admin/cms-admin-workspaces";
@@ -12,7 +13,10 @@ export default async function AdminNavigationPage({ params }: Readonly<{ params:
   if (!locale) notFound();
   const access = await requireAdminRole(["owner", "catalog_manager"], locale);
   if (access.status === "not_configured") return <AdminConfigurationNotice locale={access.locale}/>;
-  const result = await loadCmsNavigation(access.supabase);
-  if (result.status === "error") return <p className="admin-form-message admin-form-message--error" role="alert">Unable to load navigation.</p>;
+  const [result, t] = await Promise.all([
+    loadCmsNavigation(access.supabase),
+    getTranslations({ locale: access.locale, namespace: "Admin.CMS" }),
+  ]);
+  if (result.status === "error") return <p className="admin-form-message admin-form-message--error" role="alert">{t("loadFailed")}</p>;
   return <NavigationCmsManager locale={access.locale} initialMenus={result.menus} initialItems={result.items}/>;
 }

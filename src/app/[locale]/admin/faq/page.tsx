@@ -1,3 +1,4 @@
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { AdminConfigurationNotice } from "@/components/admin/admin-configuration-notice";
 import { FaqCmsManager } from "@/components/admin/cms-admin-workspaces";
@@ -12,7 +13,10 @@ export default async function AdminFaqPage({ params }: Readonly<{ params: Promis
   if (!locale) notFound();
   const access = await requireAdminRole(["owner", "catalog_manager"], locale);
   if (access.status === "not_configured") return <AdminConfigurationNotice locale={access.locale}/>;
-  const result = await loadCmsFaq(access.supabase);
-  if (result.status === "error") return <p className="admin-form-message admin-form-message--error" role="alert">Unable to load FAQ or trust pillars.</p>;
+  const [result, t] = await Promise.all([
+    loadCmsFaq(access.supabase),
+    getTranslations({ locale: access.locale, namespace: "Admin.CMS" }),
+  ]);
+  if (result.status === "error") return <p className="admin-form-message admin-form-message--error" role="alert">{t("loadFailed")}</p>;
   return <FaqCmsManager locale={access.locale} initialFaq={result.faq} initialTrust={result.trust}/>;
 }

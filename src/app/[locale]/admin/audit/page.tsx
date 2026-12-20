@@ -27,5 +27,5 @@ export default async function AdminAuditPage({ params, searchParams }: Props) {
     getTranslations({ locale: access.locale, namespace: "Admin.Operations" }),
   ]);
   if (result.status === "error") return <p className="admin-form-message admin-form-message--error" role="alert">{t("loadFailed")}</p>;
-  return <AuditWorkspace locale={access.locale} items={result.items} action={action} targetType={targetType} page={page} hasMore={result.hasMore}/>;
+  return <AuditWorkspace items={result.items} action={action} targetType={targetType} page={page} hasMore={result.hasMore}/>;
 }

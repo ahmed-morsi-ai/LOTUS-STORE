@@ -216,7 +216,7 @@ export function MediaLibraryManager({
               <dl className="media-library-card__metadata">
                 <div>
                   <dt>{translate("originalName")}</dt>
-                  <dd>{asset.originalName}</dd>
+                  <dd><bdi>{asset.originalName}</bdi></dd>
                 </div>
                 <div>
                   <dt>{translate("mimeType")}</dt>
@@ -276,7 +276,7 @@ export function MediaLibraryManager({
                 </form>
               </details>
               <button
-                className="admin-button admin-button--danger"
+                className="admin-button admin-button--danger media-library-card__delete"
                 type="button"
                 disabled={busy}
                 onClick={() => void removeAsset(asset)}
