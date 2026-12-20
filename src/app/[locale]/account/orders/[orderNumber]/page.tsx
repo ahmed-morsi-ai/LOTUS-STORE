@@ -27,6 +27,36 @@ const orderStatusKey = {
   returned: "orderStatusReturned",
 } as const;
 
+const bostaStateKey = {
+  "10": "trackingState10",
+  "11": "trackingState11",
+  "20": "trackingState20",
+  "21": "trackingState21",
+  "22": "trackingState22",
+  "23": "trackingState23",
+  "24": "trackingState24",
+  "25": "trackingState25",
+  "30": "trackingState30",
+  "40": "trackingState40",
+  "41": "trackingState41Delivery",
+  "45": "trackingState45",
+  "46": "trackingState46",
+  "47": "trackingState47",
+  "48": "trackingState48",
+  "49": "trackingState49",
+  "60": "trackingState60",
+  "100": "trackingState100",
+  "101": "trackingState101",
+  "102": "trackingState102",
+  "103": "trackingState103",
+  "104": "trackingState104",
+  "105": "trackingState105",
+} as const;
+
+function isBostaStateCode(code: string): code is keyof typeof bostaStateKey {
+  return Object.hasOwn(bostaStateKey, code);
+}
+
 const paymentStatusKey = {
   pending: "paymentStatusPending",
   authorized: "paymentStatusAuthorized",
@@ -188,7 +218,7 @@ export default async function AccountOrderPage({
         </dl>
         {timeline.status_timeline.length > 0 && (
           <>
-            <h3>{storefrontTranslate("trackingTimeline")}</h3>
+            <h3>{storefrontTranslate("orderHistoryTimeline")}</h3>
             <ol className="account-order-detail__timeline">
               {timeline.status_timeline.map((item, index) => (
                 <li key={`${item.created_at}:${index}`}>
@@ -200,6 +230,33 @@ export default async function AccountOrderPage({
                   </time>
                 </li>
               ))}
+            </ol>
+          </>
+        )}
+        {timeline.events.length > 0 && (
+          <>
+            <h3>{storefrontTranslate("trackingTimeline")}</h3>
+            <ol className="account-order-detail__timeline">
+              {timeline.events.map((item, index) => {
+                const isReturn = ["CRP", "RTO", "EXCHANGE"].includes(
+                  item.event_type?.toUpperCase() ?? "",
+                );
+                const key = item.state_code === "41" && isReturn
+                  ? "trackingState41Return"
+                  : isBostaStateCode(item.state_code)
+                    ? bostaStateKey[item.state_code]
+                    : null;
+                return (
+                  <li key={`${item.created_at}:${index}`}>
+                    <span>
+                      {key ? storefrontTranslate(key) : `Bosta · ${item.state_code}`}
+                    </span>
+                    <time dateTime={item.created_at}>
+                      {formatTimestamp(item.created_at)}
+                    </time>
+                  </li>
+                );
+              })}
             </ol>
           </>
         )}

@@ -2804,4 +2804,181 @@ a {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+
+  .admin-form-card {
+    display: grid;
+    min-width: 0;
+    gap: var(--space-4);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--radius-card);
+    background: var(--admin-surface);
+    padding: clamp(var(--space-4), 3vw, var(--space-6));
+    box-shadow: var(--shadow-card);
+  }
+
+  .admin-form-card h2,
+  .admin-form-card p {
+    margin-block: 0;
+  }
+
+  .admin-form-card form,
+  .admin-form-grid {
+    display: grid;
+    min-width: 0;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    align-items: start;
+    gap: var(--space-4);
+  }
+
+  .admin-form-card label,
+  .admin-toolbar label {
+    display: grid;
+    min-width: 0;
+    gap: var(--space-2);
+    font-weight: 700;
+  }
+
+  .admin-form-card input:not([type="hidden"]),
+  .admin-form-card textarea,
+  .admin-form-card select,
+  .admin-toolbar input,
+  .admin-toolbar select {
+    width: 100%;
+    min-width: 0;
+    min-height: 2.75rem;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--radius-control);
+    background: var(--color-soft-white);
+    padding: var(--space-2) var(--space-3);
+    color: var(--admin-ink);
+  }
+
+  .admin-form-card textarea {
+    min-height: 6rem;
+    resize: vertical;
+  }
+
+  .admin-form-card :is(input, textarea, select):focus-visible,
+  .admin-toolbar :is(input, select):focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .admin-form-card .admin-field--wide {
+    grid-column: 1 / -1;
+  }
+
+  .admin-checkbox {
+    display: flex !important;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    justify-content: start;
+  }
+
+  .admin-checkbox input {
+    width: 1.25rem !important;
+    min-height: 1.25rem !important;
+    accent-color: var(--action-primary);
+  }
+
+  .admin-summary-list,
+  .admin-summary-list > div {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .admin-summary-list > div {
+    grid-template-columns: minmax(0, 1fr) auto;
+    border-block-end: 1px solid var(--admin-border);
+    padding-block: var(--space-2);
+  }
+
+  .admin-summary-card {
+    display: grid;
+    gap: var(--space-2);
+    border-inline-start: 0.25rem solid var(--color-emerald);
+    border-radius: var(--radius-control);
+    background: var(--admin-surface);
+    padding: var(--space-4);
+    box-shadow: var(--shadow-card);
+  }
+
+  .admin-toolbar,
+  .admin-inline-actions,
+  .admin-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: var(--space-3);
+  }
+
+  .admin-table-wrap {
+    max-width: 100%;
+    overflow-x: auto;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--radius-card);
+    background: var(--admin-surface);
+  }
+
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: start;
+  }
+
+  .admin-table :is(th, td) {
+    border-block-end: 1px solid var(--admin-border);
+    padding: var(--space-3);
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+
+  .admin-table th {
+    background: color-mix(in srgb, var(--color-sandstone) 38%, var(--admin-surface));
+  }
+
+  .admin-form-message {
+    border-radius: var(--radius-control);
+    background: color-mix(in srgb, var(--color-emerald) 10%, var(--admin-surface));
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .admin-form-message--error {
+    background: color-mix(in srgb, var(--color-error) 10%, var(--admin-surface));
+    color: var(--color-error);
+  }
+
+  .admin-empty-state {
+    border: 1px dashed var(--admin-border);
+    border-radius: var(--radius-card);
+    padding: var(--space-6);
+    text-align: center;
+  }
+
+  .admin-role-row > div,
+  .admin-role-row > form {
+    align-items: center;
+  }
+
+  .admin-resource-page [dir="ltr"],
+  .admin-resource-page textarea[dir="ltr"] {
+    text-align: left;
+  }
+
+  .admin-resource-page textarea.admin-textarea--json {
+    direction: ltr;
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+
+  @media (max-width: 48rem) {
+    .admin-toolbar {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .admin-table {
+      min-width: 36rem;
+    }
+  }
 }

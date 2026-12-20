@@ -15,7 +15,12 @@ type AdminRoute =
   | "/admin/navigation"
   | "/admin/settings"
   | "/admin/orders"
-  | "/admin/shipping";
+  | "/admin/shipping"
+  | "/admin/discounts"
+  | "/admin/expenses"
+  | "/admin/waitlist"
+  | "/admin/audit"
+  | "/admin/roles";
 
 type AdminNavigationItem = Readonly<{
   label: string;
@@ -45,11 +50,11 @@ const upcomingItems: readonly AdminNavigationItem[] = [
   { label: "navigation", href: "/admin/navigation", phase: null, roles: catalogRoles },
   { label: "settings", href: "/admin/settings", phase: null, roles: ownerRole },
   { label: "shipping", href: "/admin/shipping", phase: null, roles: ownerRole },
-  { label: "discounts", href: null, phase: "8E", roles: catalogRoles },
-  { label: "expenses", href: null, phase: "8E", roles: ownerRole },
-  { label: "waitlist", href: null, phase: "8E", roles: waitlistRoles },
-  { label: "auditLogs", href: null, phase: "8E", roles: ownerRole },
-  { label: "teamRoles", href: null, phase: "8E", roles: ownerRole },
+  { label: "discounts", href: "/admin/discounts", phase: null, roles: catalogRoles },
+  { label: "expenses", href: "/admin/expenses", phase: null, roles: ownerRole },
+  { label: "waitlist", href: "/admin/waitlist", phase: null, roles: waitlistRoles },
+  { label: "auditLogs", href: "/admin/audit", phase: null, roles: ownerRole },
+  { label: "teamRoles", href: "/admin/roles", phase: null, roles: ownerRole },
 ];
 
 function NavigationItems({

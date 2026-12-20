@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { AdminConfigurationNotice } from "@/components/admin/admin-configuration-notice";
 import { requireAdminRole } from "@/lib/auth/admin";
 import { parseLocale } from "@/modules/auth/redirects";
-import { transitionOrderAction, sendOrderToBostaAction, terminateOrderShipmentAction } from "@/modules/admin/operations-actions";
+import { OrderShipmentControls } from "@/components/admin/order-shipment-controls";
 
 export const dynamic = "force-dynamic";
 
@@ -23,10 +23,11 @@ export default async function AdminOrderDetailPage({ params }: Readonly<{ params
     <article className="admin-form-card"><h2>Customer</h2><p>{order.data.customer_name}</p><p>{order.data.customer_phone}</p><p>{order.data.customer_email ?? ""}</p></article>
     <article className="admin-form-card"><h2>Items</h2><ul>{items.data?.map((item) => <li key={item.id}>{item.product_name_en_snapshot} — {item.quantity}</li>)}</ul></article>
     <article className="admin-form-card"><h2>Status timeline</h2><ul>{timeline.data?.map((item, index) => <li key={`${item.created_at}:${index}`}>{item.from_status ?? "start"} → {item.to_status}</li>)}</ul></article>
-    {["owner", "fulfillment_operator"].includes(access.role) && <article className="admin-form-card"><h2>Shipment and status</h2>
-      <form action={async (formData) => { await transitionOrderAction(formData); }}><input type="hidden" name="locale" value={locale}/><input type="hidden" name="order_id" value={orderId}/><label>Status<select name="status"><option value="confirmed">confirmed</option><option value="processing">processing</option><option value="shipped">shipped</option><option value="delivered">delivered</option><option value="cancelled">cancelled</option><option value="returned">returned</option></select></label><label>Reason<input name="reason"/></label><button className="admin-button" type="submit">Apply transition</button></form>
-      <form action={async (formData) => { await sendOrderToBostaAction(formData); }}><input type="hidden" name="locale" value={locale}/><input type="hidden" name="order_id" value={orderId}/><button className="admin-button" type="submit">Send to Bosta</button></form>
-      {shipment.data && <><p>Tracking: {shipment.data.tracking_number ?? "Pending"}</p><form action={async (formData) => { await terminateOrderShipmentAction(formData); }}><input type="hidden" name="locale" value={locale}/><input type="hidden" name="order_id" value={orderId}/><button className="admin-button admin-button--danger" type="submit">Terminate shipment</button></form></>}
-    </article>}
+    {["owner", "fulfillment_operator"].includes(access.role) && <OrderShipmentControls
+      locale={locale}
+      orderId={orderId}
+      deliveryId={shipment.data?.external_delivery_id ?? null}
+      trackingNumber={shipment.data?.tracking_number ?? null}
+    />}
   </section>;
 }

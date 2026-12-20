@@ -20,7 +20,12 @@ export function AdminNavigationLink({
     | "/admin/navigation"
     | "/admin/settings"
     | "/admin/orders"
-    | "/admin/shipping";
+    | "/admin/shipping"
+    | "/admin/discounts"
+    | "/admin/expenses"
+    | "/admin/waitlist"
+    | "/admin/audit"
+    | "/admin/roles";
   children: ReactNode;
 }>) {
   const pathname = usePathname();

@@ -78,6 +78,8 @@ const orderTimelineSchema = z.object({
   tracking_number: z.string().nullable(),
   shipped_at: z.string().datetime({ offset: true }).nullable(),
   delivered_at: z.string().datetime({ offset: true }).nullable(),
+  state_code: z.string().nullable(),
+  last_synced_at: z.string().datetime({ offset: true }).nullable(),
   status_timeline: z.array(
     z.object({
       from_status: z
@@ -100,6 +102,13 @@ const orderTimelineSchema = z.object({
         "cancelled",
         "returned",
       ]),
+      created_at: z.string().datetime({ offset: true }),
+    }),
+  ),
+  events: z.array(
+    z.object({
+      state_code: z.string(),
+      event_type: z.string().nullable(),
       created_at: z.string().datetime({ offset: true }),
     }),
   ),
