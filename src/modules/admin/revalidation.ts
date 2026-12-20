@@ -30,3 +30,18 @@ export function revalidateAdminProducts(
     revalidatePath(`/${locale}/products/${productSlug}`);
   }
 }
+
+export function revalidateAdminCms(
+  locale: AdminLocale,
+  section: "homepage" | "pages" | "faq" | "navigation" | "settings",
+) {
+  revalidatePath(`/${locale}/admin/${section}`, "page");
+  revalidatePath(`/${locale}/admin`, "page");
+  revalidatePath(`/${locale}`, "layout");
+  revalidatePath(`/${locale}/about`, "page");
+  revalidatePath(`/${locale}/faq`, "page");
+  revalidatePath(`/${locale}/contact`, "page");
+  revalidatePath(`/${locale}/size-guide`, "page");
+  revalidatePath(`/${locale}/pages/[slug]`, "page");
+  revalidatePath(`/${locale}/policies/[slug]`, "page");
+}

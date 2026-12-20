@@ -8,7 +8,14 @@ type AdminRoute =
   | "/admin/media"
   | "/admin/categories"
   | "/admin/collections"
-  | "/admin/products";
+  | "/admin/products"
+  | "/admin/homepage"
+  | "/admin/pages"
+  | "/admin/faq"
+  | "/admin/navigation"
+  | "/admin/settings"
+  | "/admin/orders"
+  | "/admin/shipping";
 
 type AdminNavigationItem = Readonly<{
   label: string;
@@ -31,13 +38,13 @@ const upcomingItems: readonly AdminNavigationItem[] = [
   { label: "categories", href: "/admin/categories", phase: null, roles: catalogRoles },
   { label: "collections", href: "/admin/collections", phase: null, roles: catalogRoles },
   { label: "products", href: "/admin/products", phase: null, roles: catalogRoles },
-  { label: "orders", href: null, phase: "8E", roles: orderRoles },
-  { label: "homepageBuilder", href: null, phase: "8D", roles: catalogRoles },
-  { label: "pages", href: null, phase: "8D", roles: catalogRoles },
-  { label: "faqTrustPillars", href: null, phase: "8D", roles: catalogRoles },
-  { label: "navigation", href: null, phase: "8D", roles: catalogRoles },
-  { label: "settings", href: null, phase: "8D", roles: ownerRole },
-  { label: "shipping", href: null, phase: "8E", roles: ownerRole },
+  { label: "orders", href: "/admin/orders", phase: null, roles: orderRoles },
+  { label: "homepageBuilder", href: "/admin/homepage", phase: null, roles: catalogRoles },
+  { label: "pages", href: "/admin/pages", phase: null, roles: catalogRoles },
+  { label: "faqTrustPillars", href: "/admin/faq", phase: null, roles: catalogRoles },
+  { label: "navigation", href: "/admin/navigation", phase: null, roles: catalogRoles },
+  { label: "settings", href: "/admin/settings", phase: null, roles: ownerRole },
+  { label: "shipping", href: "/admin/shipping", phase: null, roles: ownerRole },
   { label: "discounts", href: null, phase: "8E", roles: catalogRoles },
   { label: "expenses", href: null, phase: "8E", roles: ownerRole },
   { label: "waitlist", href: null, phase: "8E", roles: waitlistRoles },

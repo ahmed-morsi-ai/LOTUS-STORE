@@ -13,7 +13,14 @@ export function AdminNavigationLink({
     | "/admin/media"
     | "/admin/categories"
     | "/admin/collections"
-    | "/admin/products";
+    | "/admin/products"
+    | "/admin/homepage"
+    | "/admin/pages"
+    | "/admin/faq"
+    | "/admin/navigation"
+    | "/admin/settings"
+    | "/admin/orders"
+    | "/admin/shipping";
   children: ReactNode;
 }>) {
   const pathname = usePathname();
